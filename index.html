@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Pulse — Stocks &amp; Macro Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Market Pulse</h1>
+          <p class="brand-subtitle" id="weekLabel">Weekly Macro &amp; Equities Desk</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="market-session-pill" id="marketSessionPill" title="U.S. equities market session">
+          <span class="session-dot" id="sessionDot"></span>
+          <span id="marketSessionText">US Market</span>
+        </div>
+
+        <div class="health-popover-anchor">
+          <button type="button" class="sync-status sync-status-btn" id="syncStatus" aria-expanded="false" aria-controls="feedHealthPopover" title="Click to inspect feed health &amp; timestamps">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="lastUpdatedText">Loading market data…</span>
+            <span class="health-warn-badge mono" id="healthWarnBadge" hidden>0</span>
+          </button>
+          <div class="health-popover" id="feedHealthPopover" role="dialog" aria-label="Feed Health Status" hidden>
+            <div class="health-popover-head">
+              <span class="health-popover-title">Feed Health</span>
+              <span class="health-popover-state mono" id="healthPopoverState">Checking…</span>
+            </div>
+            <div class="health-popover-meta mono" id="healthPopoverMeta"></div>
+            <div class="health-popover-list" id="healthPopoverList"></div>
+          </div>
+        </div>
+
+        <button class="auto-refresh-btn" id="autoRefreshBtn" type="button" aria-pressed="false" title="Toggle automatic 5-minute background refresh">
+          <span class="auto-dot" aria-hidden="true"></span>
+          <span id="autoRefreshLabel">Auto: Off</span>
+        </button>
+
+        <button class="refresh-btn" id="refreshBtn" type="button" title="Fetch live market data &amp; news headlines (Shortcut: R)">
+          <svg class="refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+          <span id="refreshBtnLabel">Refresh Now</span>
+          <kbd class="kbd-hint">R</kbd>
+        </button>
+      </div>
+    </header>
+
+    <!-- Briefing Banner -->
+    <section class="briefing-banner" id="briefingBanner" hidden>
+      <div class="briefing-tag">WEEK AHEAD BRIEF</div>
+      <p class="briefing-text" id="briefingText"></p>
+      <button
+        type="button"
+        class="section-refresh-btn briefing-refresh-btn"
+        data-section-refresh="briefing"
+        title="Regenerate Week Ahead Brief from live market data"
+        aria-label="Refresh Week Ahead Brief"
+      >
+        <svg class="section-refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+          <path d="M16 16h5v5"></path>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Core Metrics Grid -->
+    <section class="kpi-grid" aria-label="Core Market Indicators">
+      <!-- S&P 500 -->
+      <article class="card kpi-card clickable-card" id="sp500Card" data-chart-symbol="^GSPC" data-chart-name="S&amp;P 500" data-chart-category="Index" tabindex="0" role="button" aria-label="Open S&amp;P 500 interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">^GSPC</span>
+            <h2 class="card-title">S&amp;P 500</h2>
+          </div>
+          <span class="delta-pill" id="sp500DayPill">--</span>
+        </div>
+        <div class="kpi-price-row">
+          <span class="kpi-price mono" id="sp500Price">--</span>
+          <span class="kpi-day-pts mono" id="sp500DayPts"></span>
+        </div>
+        <div class="period-strip period-grid-4">
+          <div class="period-cell">
+            <span class="period-label">1W Gain</span>
+            <span class="period-val mono" id="sp500Week">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1M Gain</span>
+            <span class="period-val mono" id="sp500Month">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">YTD Gain</span>
+            <span class="period-val mono" id="sp500Ytd">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1Y Gain</span>
+            <span class="period-val mono" id="sp500Year">--</span>
+          </div>
+        </div>
+        <div class="sparkline-wrap" id="sp500Sparkline"></div>
+      </article>
+
+      <!-- Nasdaq -->
+      <article class="card kpi-card clickable-card" id="nasdaqCard" data-chart-symbol="^IXIC" data-chart-name="Nasdaq Composite" data-chart-category="Index" tabindex="0" role="button" aria-label="Open Nasdaq Composite interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">^IXIC</span>
+            <h2 class="card-title">Nasdaq Composite</h2>
+          </div>
+          <span class="delta-pill" id="nasdaqDayPill">--</span>
+        </div>
+        <div class="kpi-price-row">
+          <span class="kpi-price mono" id="nasdaqPrice">--</span>
+          <span class="kpi-day-pts mono" id="nasdaqDayPts"></span>
+        </div>
+        <div class="period-strip period-grid-4">
+          <div class="period-cell">
+            <span class="period-label">1W Gain</span>
+            <span class="period-val mono" id="nasdaqWeek">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1M Gain</span>
+            <span class="period-val mono" id="nasdaqMonth">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">YTD Gain</span>
+            <span class="period-val mono" id="nasdaqYtd">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1Y Gain</span>
+            <span class="period-val mono" id="nasdaqYear">--</span>
+          </div>
+        </div>
+        <div class="sparkline-wrap" id="nasdaqSparkline"></div>
+      </article>
+
+      <!-- VIX -->
+      <article class="card kpi-card clickable-card" id="vixCard" data-chart-symbol="^VIX" data-chart-name="CBOE Volatility Index" data-chart-category="Volatility" tabindex="0" role="button" aria-label="Open VIX interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">^VIX</span>
+            <h2 class="card-title">Volatility Index</h2>
+          </div>
+          <span class="regime-badge" id="vixRegimeBadge">--</span>
+        </div>
+        <div class="kpi-price-row">
+          <span class="kpi-price mono" id="vixPrice">--</span>
+          <span class="kpi-day-pts mono" id="vixDayPts"></span>
+        </div>
+        <div class="vix-scale">
+          <div class="vix-track">
+            <div class="vix-zone calm"></div>
+            <div class="vix-zone normal"></div>
+            <div class="vix-zone elevated"></div>
+            <div class="vix-zone stress"></div>
+            <div class="vix-marker" id="vixMarker"></div>
+          </div>
+          <div class="vix-ticks mono">
+            <span>0</span><span>15</span><span>20</span><span>25</span><span>40+</span>
+          </div>
+        </div>
+        <div class="period-strip compact">
+          <div class="period-cell">
+            <span class="period-label">1W Chg</span>
+            <span class="period-val mono" id="vixWeek">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1M Chg</span>
+            <span class="period-val mono" id="vixMonth">--</span>
+          </div>
+        </div>
+        <p class="vix-note" id="vixNote"></p>
+      </article>
+
+      <!-- Fear & Greed -->
+      <article class="card kpi-card fg-card" id="fgCard">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">CNN</span>
+            <h2 class="card-title">Fear &amp; Greed</h2>
+          </div>
+          <span class="fg-rating-pill" id="fgRatingPill">--</span>
+        </div>
+        <div class="fg-gauge-wrap" id="fgGauge"></div>
+        <div class="fg-history-strip">
+          <div class="fg-hist-item">
+            <span class="period-label">Prev Close</span>
+            <span class="mono" id="fgPrevClose">--</span>
+          </div>
+          <div class="fg-hist-item">
+            <span class="period-label">1W Ago</span>
+            <span class="mono" id="fgPrevWeek">--</span>
+          </div>
+          <div class="fg-hist-item">
+            <span class="period-label">1M Ago</span>
+            <span class="mono" id="fgPrevMonth">--</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Macro Drivers & Sector Heatmap -->
+    <section class="rotation-grid" aria-label="Rates, Dollar, and Sector Rotation">
+      <!-- Left: 10Y Treasury Yield & US Dollar -->
+      <div class="drivers-stack">
+        <article class="card driver-card clickable-card" id="tnxCard" data-chart-symbol="^TNX" data-chart-name="US 10Y Treasury Yield" data-chart-category="Yield" data-chart-unit="yield" tabindex="0" role="button" aria-label="Open US 10Y Treasury Yield interactive chart">
+          <div class="card-header">
+            <div>
+              <span class="ticker-badge">^TNX</span>
+              <h2 class="card-title">US 10Y Treasury Yield</h2>
+            </div>
+            <span class="delta-pill" id="tnxDayPill">--</span>
+          </div>
+          <div class="driver-body">
+            <div>
+              <div class="driver-price mono" id="tnxPrice">--</div>
+              <div class="driver-periods mono">
+                <span>1W <strong id="tnxWeek">--</strong></span>
+                <span>1M <strong id="tnxMonth">--</strong></span>
+                <span>YTD <strong id="tnxYtd">--</strong></span>
+                <span>1Y <strong id="tnxYear">--</strong></span>
+              </div>
+            </div>
+            <div class="driver-spark" id="tnxSparkline"></div>
+          </div>
+        </article>
+
+        <article class="card driver-card clickable-card" id="dxyCard" data-chart-symbol="DX-Y.NYB" data-chart-name="US Dollar Index (DXY)" data-chart-category="FX" tabindex="0" role="button" aria-label="Open US Dollar Index interactive chart">
+          <div class="card-header">
+            <div>
+              <span class="ticker-badge">DXY</span>
+              <h2 class="card-title">US Dollar Index</h2>
+            </div>
+            <span class="delta-pill" id="dxyDayPill">--</span>
+          </div>
+          <div class="driver-body">
+            <div>
+              <div class="driver-price mono" id="dxyPrice">--</div>
+              <div class="driver-periods mono">
+                <span>1W <strong id="dxyWeek">--</strong></span>
+                <span>1M <strong id="dxyMonth">--</strong></span>
+                <span>YTD <strong id="dxyYtd">--</strong></span>
+                <span>1Y <strong id="dxyYear">--</strong></span>
+              </div>
+            </div>
+            <div class="driver-spark" id="dxySparkline"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Right: 11 S&P 500 Sector ETFs Heatmap -->
+      <section class="card panel heatmap-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">S&amp;P 500 Sector Heatmap</h2>
+            <p class="panel-subtitle">11 SPDR Sector ETFs · Sorted strongest to weakest rotation</p>
+          </div>
+          <div class="filter-pills" role="tablist" aria-label="Sector heatmap timeframe">
+            <button class="filter-pill sector-tf-pill" data-tf="1D" type="button">1D</button>
+            <button class="filter-pill sector-tf-pill active" data-tf="1W" type="button">1W</button>
+            <button class="filter-pill sector-tf-pill" data-tf="1M" type="button">1M</button>
+            <button class="filter-pill sector-tf-pill" data-tf="YTD" type="button">YTD</button>
+            <button class="filter-pill sector-tf-pill" data-tf="1Y" type="button">1Y</button>
+          </div>
+        </div>
+        <div class="sector-heatmap" id="sectorHeatmap"></div>
+      </section>
+    </section>
+
+    <!-- Cross-Asset Pulse -->
+    <section class="cross-asset-grid" aria-label="Cross-Asset Pulse">
+      <article class="card driver-card clickable-card" id="goldCard" data-chart-symbol="GC=F" data-chart-name="Gold Futures" data-chart-category="Commodity" data-chart-unit="usd" tabindex="0" role="button" aria-label="Open Gold Futures interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">GC=F</span>
+            <h2 class="card-title">Gold Futures</h2>
+          </div>
+          <span class="delta-pill" id="goldDayPill">--</span>
+        </div>
+        <div class="driver-body">
+          <div>
+            <div class="driver-price mono" id="goldPrice">--</div>
+            <div class="driver-periods mono">
+              <span>1W <strong id="goldWeek">--</strong></span>
+              <span>1M <strong id="goldMonth">--</strong></span>
+              <span>YTD <strong id="goldYtd">--</strong></span>
+              <span>1Y <strong id="goldYear">--</strong></span>
+            </div>
+          </div>
+          <div class="driver-spark" id="goldSparkline"></div>
+        </div>
+      </article>
+
+      <article class="card driver-card clickable-card" id="oilCard" data-chart-symbol="CL=F" data-chart-name="WTI Crude Oil" data-chart-category="Commodity" data-chart-unit="usd" tabindex="0" role="button" aria-label="Open WTI Crude Oil interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">CL=F</span>
+            <h2 class="card-title">WTI Crude Oil</h2>
+          </div>
+          <span class="delta-pill" id="oilDayPill">--</span>
+        </div>
+        <div class="driver-body">
+          <div>
+            <div class="driver-price mono" id="oilPrice">--</div>
+            <div class="driver-periods mono">
+              <span>1W <strong id="oilWeek">--</strong></span>
+              <span>1M <strong id="oilMonth">--</strong></span>
+              <span>YTD <strong id="oilYtd">--</strong></span>
+              <span>1Y <strong id="oilYear">--</strong></span>
+            </div>
+          </div>
+          <div class="driver-spark" id="oilSparkline"></div>
+        </div>
+      </article>
+
+      <article class="card driver-card clickable-card" id="btcCard" data-chart-symbol="BTC-USD" data-chart-name="Bitcoin" data-chart-category="Crypto" data-chart-unit="usd0" tabindex="0" role="button" aria-label="Open Bitcoin interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">BTC-USD</span>
+            <h2 class="card-title">Bitcoin</h2>
+          </div>
+          <span class="delta-pill" id="btcDayPill">--</span>
+        </div>
+        <div class="driver-body">
+          <div>
+            <div class="driver-price mono" id="btcPrice">--</div>
+            <div class="driver-periods mono">
+              <span>1W <strong id="btcWeek">--</strong></span>
+              <span>1M <strong id="btcMonth">--</strong></span>
+              <span>YTD <strong id="btcYtd">--</strong></span>
+              <span>1Y <strong id="btcYear">--</strong></span>
+            </div>
+          </div>
+          <div class="driver-spark" id="btcSparkline"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Sweden / FX & Small Caps -->
+    <section class="cross-asset-grid" aria-label="Sweden, FX, and Small Caps">
+      <article class="card driver-card clickable-card" id="usdsekCard" data-chart-symbol="SEK=X" data-chart-name="USD / SEK" data-chart-category="FX · Sweden" data-chart-unit="sek" tabindex="0" role="button" aria-label="Open USD/SEK interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">SEK=X · FX</span>
+            <h2 class="card-title">USD / SEK</h2>
+          </div>
+          <span class="delta-pill" id="usdsekDayPill">--</span>
+        </div>
+        <div class="driver-body">
+          <div>
+            <div class="driver-price mono" id="usdsekPrice">--</div>
+            <div class="driver-periods mono">
+              <span>1W <strong id="usdsekWeek">--</strong></span>
+              <span>1M <strong id="usdsekMonth">--</strong></span>
+              <span>YTD <strong id="usdsekYtd">--</strong></span>
+              <span>1Y <strong id="usdsekYear">--</strong></span>
+            </div>
+          </div>
+          <div class="driver-spark" id="usdsekSparkline"></div>
+        </div>
+      </article>
+
+      <article class="card driver-card clickable-card" id="omx30Card" data-chart-symbol="^OMX" data-chart-name="OMX Stockholm 30" data-chart-category="Index · Sweden" data-chart-unit="plain" tabindex="0" role="button" aria-label="Open OMX Stockholm 30 interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">^OMX · SE</span>
+            <h2 class="card-title">OMX Stockholm 30</h2>
+          </div>
+          <span class="delta-pill" id="omx30DayPill">--</span>
+        </div>
+        <div class="driver-body">
+          <div>
+            <div class="driver-price mono" id="omx30Price">--</div>
+            <div class="driver-periods mono">
+              <span>1W <strong id="omx30Week">--</strong></span>
+              <span>1M <strong id="omx30Month">--</strong></span>
+              <span>YTD <strong id="omx30Ytd">--</strong></span>
+              <span>1Y <strong id="omx30Year">--</strong></span>
+            </div>
+          </div>
+          <div class="driver-spark" id="omx30Sparkline"></div>
+        </div>
+      </article>
+
+      <article class="card driver-card clickable-card" id="iwmCard" data-chart-symbol="IWM" data-chart-name="Russell 2000 ETF" data-chart-category="Small Caps" data-chart-unit="usd" tabindex="0" role="button" aria-label="Open Russell 2000 (IWM) interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">IWM · Small Caps</span>
+            <h2 class="card-title">Russell 2000</h2>
+          </div>
+          <span class="delta-pill" id="iwmDayPill">--</span>
+        </div>
+        <div class="driver-body">
+          <div>
+            <div class="driver-price mono" id="iwmPrice">--</div>
+            <div class="driver-periods mono">
+              <span>1W <strong id="iwmWeek">--</strong></span>
+              <span>1M <strong id="iwmMonth">--</strong></span>
+              <span>YTD <strong id="iwmYtd">--</strong></span>
+              <span>1Y <strong id="iwmYear">--</strong></span>
+            </div>
+          </div>
+          <div class="driver-spark" id="iwmSparkline"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Yield Curve & Credit Risk Signals -->
+    <section class="macro-signals-grid" aria-label="Yield Curve and Credit Risk">
+      <article class="card signal-card clickable-card" id="yieldCurveCard" data-chart-symbol="^TNX" data-chart-name="US 10Y Treasury Yield" data-chart-category="Yield Curve" data-chart-unit="yield" tabindex="0" role="button" aria-label="Open 10Y Treasury Yield interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">^TNX − ^IRX</span>
+            <h2 class="card-title">US Yield Curve (10Y − 3M)</h2>
+          </div>
+          <span class="regime-badge" id="ycRegimeBadge">--</span>
+        </div>
+        <div class="signal-body">
+          <div class="signal-left">
+            <div class="driver-price mono" id="ycSpread">--</div>
+            <p class="signal-sub mono" id="ycSub">10Y -- · 3M --</p>
+          </div>
+          <div class="driver-spark" id="ycSparkline"></div>
+        </div>
+        <div class="signal-periods mono">
+          <div class="period-cell">
+            <span class="period-label">1W</span>
+            <span class="period-val" id="ycWeek">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1M</span>
+            <span class="period-val" id="ycMonth">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">YTD</span>
+            <span class="period-val" id="ycYtd">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1Y</span>
+            <span class="period-val" id="ycYear">--</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card signal-card clickable-card" id="creditRiskCard" data-chart-symbol="HYG" data-chart-name="High-Yield Corporate Bond ETF" data-chart-category="Credit Risk" data-chart-unit="usd" tabindex="0" role="button" aria-label="Open High-Yield Credit (HYG) interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">HYG vs IEF</span>
+            <h2 class="card-title">High-Yield Credit Risk</h2>
+          </div>
+          <span class="regime-badge" id="creditRegimeBadge">--</span>
+        </div>
+        <div class="signal-body">
+          <div class="signal-left">
+            <div class="driver-price mono" id="creditSpread1M">--</div>
+            <p class="signal-sub mono" id="creditSub">1M spread (HYG -- vs IEF --)</p>
+          </div>
+          <div class="driver-spark" id="creditSparkline"></div>
+        </div>
+        <div class="signal-periods mono">
+          <div class="period-cell">
+            <span class="period-label">1W</span>
+            <span class="period-val" id="creditWeek">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1M</span>
+            <span class="period-val" id="creditMonth">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">YTD</span>
+            <span class="period-val" id="creditYtd">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1Y</span>
+            <span class="period-val" id="creditYear">--</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Market Breadth Row -->
+    <section class="breadth-row" aria-label="Market Breadth">
+      <article class="card breadth-card" id="breadthCard">
+        <div class="breadth-left">
+          <div class="breadth-title-row">
+            <span class="ticker-badge">RSP vs SPY</span>
+            <span class="regime-badge" id="breadthRegimeBadge">--</span>
+          </div>
+          <h2 class="card-title">Market Breadth</h2>
+          <p class="breadth-sub mono" id="breadthSub"></p>
+        </div>
+
+        <div class="breadth-main">
+          <span class="period-label">1M Spread</span>
+          <div class="driver-price mono" id="breadthSpread1M">--</div>
+        </div>
+
+        <div class="breadth-periods">
+          <div class="period-cell">
+            <span class="period-label">1W Spread</span>
+            <span class="period-val mono" id="breadthWeek">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1M Spread</span>
+            <span class="period-val mono" id="breadthMonth">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">YTD Spread</span>
+            <span class="period-val mono" id="breadthYtd">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1Y Spread</span>
+            <span class="period-val mono" id="breadthYear">--</span>
+          </div>
+        </div>
+
+        <div class="breadth-spark-wrap">
+          <span class="period-label">30D RSP / SPY Ratio</span>
+          <div class="driver-spark" id="breadthSparkline"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Cyclical vs. Consumer Defensive Market Gauge -->
+    <section class="cyc-def-row" aria-label="Cyclical vs Consumer Defensive Market Gauge">
+      <article class="card panel cyc-def-panel" id="cycDefPanel">
+        <div class="panel-header">
+          <div>
+            <div class="breadth-title-row">
+              <span class="ticker-badge">XLY / XLP</span>
+              <span class="regime-badge" id="cycDefRegimeBadge">--</span>
+            </div>
+            <h2 class="panel-title">Cyclical vs. Consumer Defensive</h2>
+            <p class="panel-subtitle" id="cycDefSubtitle">Consumer Discretionary (XLY) vs. Consumer Staples (XLP) · Risk-appetite market gauge</p>
+          </div>
+          <div class="panel-header-controls">
+            <div class="filter-pills collapse-hide" role="tablist" aria-label="Cyclical vs Defensive chart mode">
+              <button class="filter-pill cyc-def-mode-pill active" data-cd-mode="ratio" type="button">Ratio</button>
+              <button class="filter-pill cyc-def-mode-pill" data-cd-mode="compare" type="button">XLY vs XLP</button>
+            </div>
+            <div class="filter-pills collapse-hide" role="tablist" aria-label="Cyclical vs Defensive timeframe">
+              <button class="filter-pill cyc-def-tf-pill" data-cd-tf="1M" type="button">1M</button>
+              <button class="filter-pill cyc-def-tf-pill" data-cd-tf="3M" type="button">3M</button>
+              <button class="filter-pill cyc-def-tf-pill active" data-cd-tf="6M" type="button">6M</button>
+              <button class="filter-pill cyc-def-tf-pill" data-cd-tf="YTD" type="button">YTD</button>
+              <button class="filter-pill cyc-def-tf-pill" data-cd-tf="1Y" type="button">1Y</button>
+            </div>
+            <button
+              type="button"
+              class="collapse-btn"
+              id="cycDefToggleBtn"
+              aria-expanded="true"
+              aria-controls="cycDefBody"
+              title="Minimize or expand Cyclical vs Consumer Defensive gauge"
+            >
+              <svg class="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="cyc-def-body collapsible-body" id="cycDefBody">
+          <div class="cyc-def-metrics">
+            <div class="cyc-def-primary">
+              <span class="period-label">XLY / XLP Ratio</span>
+              <div class="cyc-def-ratio-row">
+                <span class="driver-price mono" id="cycDefRatio">--</span>
+                <span class="cyc-def-ma-pill mono" id="cycDefVsMa">--</span>
+              </div>
+              <p class="cyc-def-note" id="cycDefNote"></p>
+            </div>
+
+            <div class="cyc-def-periods">
+              <div class="period-cell">
+                <span class="period-label">1W Spread</span>
+                <span class="period-val mono" id="cycDefWeek">--</span>
+              </div>
+              <div class="period-cell">
+                <span class="period-label">1M Spread</span>
+                <span class="period-val mono" id="cycDefMonth">--</span>
+              </div>
+              <div class="period-cell">
+                <span class="period-label">YTD Spread</span>
+                <span class="period-val mono" id="cycDefYtd">--</span>
+              </div>
+              <div class="period-cell">
+                <span class="period-label">1Y Spread</span>
+                <span class="period-val mono" id="cycDefYear">--</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cyc-def-chart-header">
+            <div class="cyc-def-legend mono" id="cycDefLegend"></div>
+            <div class="cyc-def-hover-readout mono" id="cycDefReadout">Hover graph to inspect daily values</div>
+          </div>
+          <div class="cyc-def-chart-wrap" id="cycDefChart"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Smart Money vs. Dumb Money Positioning Gauge -->
+    <section class="smart-dumb-row" aria-label="Smart Money vs Dumb Money Positioning Gauge">
+      <article class="card panel smart-dumb-panel" id="smartDumbPanel">
+        <div class="panel-header">
+          <div>
+            <div class="breadth-title-row">
+              <span class="ticker-badge">COT · F&amp;G · VIX</span>
+              <span class="regime-badge" id="sdRegimeBadge">--</span>
+            </div>
+            <h2 class="panel-title">Smart Money vs. Dumb Money</h2>
+            <p class="panel-subtitle" id="sdSubtitle">Institutional positioning (CFTC E-mini S&amp;P 500, VIX hedging, credit) vs. retail sentiment (CNN F&amp;G, small specs, momentum)</p>
+          </div>
+          <div class="panel-header-controls">
+            <div class="filter-pills collapse-hide" role="tablist" aria-label="Smart vs Dumb chart mode">
+              <button class="filter-pill sd-mode-pill active" data-sd-mode="confidence" type="button">Confidence</button>
+              <button class="filter-pill sd-mode-pill" data-sd-mode="spread" type="button">Spread (S−D)</button>
+              <button class="filter-pill sd-mode-pill" data-sd-mode="cot" type="button">CFTC COT</button>
+            </div>
+            <div class="filter-pills collapse-hide" aria-label="Overlay S&P 500 line">
+              <button class="filter-pill sd-sp-toggle active" id="sdSpOverlayBtn" type="button" aria-pressed="true" title="Toggle S&amp;P 500 price overlay">S&amp;P 500</button>
+            </div>
+            <div class="filter-pills collapse-hide" role="tablist" aria-label="Smart vs Dumb timeframe">
+              <button class="filter-pill sd-tf-pill" data-sd-tf="1M" type="button">1M</button>
+              <button class="filter-pill sd-tf-pill" data-sd-tf="3M" type="button">3M</button>
+              <button class="filter-pill sd-tf-pill active" data-sd-tf="6M" type="button">6M</button>
+              <button class="filter-pill sd-tf-pill" data-sd-tf="YTD" type="button">YTD</button>
+              <button class="filter-pill sd-tf-pill" data-sd-tf="1Y" type="button">1Y</button>
+            </div>
+            <button
+              type="button"
+              class="collapse-btn"
+              id="sdToggleBtn"
+              aria-expanded="true"
+              aria-controls="sdBody"
+              title="Minimize or expand Smart Money vs Dumb Money gauge"
+            >
+              <svg class="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="cyc-def-body collapsible-body" id="sdBody">
+          <div class="sd-metrics">
+            <div class="sd-scores">
+              <div class="sd-score-box">
+                <span class="period-label">Smart Money</span>
+                <span class="sd-score-val mono sd-smart" id="sdSmartVal">--</span>
+              </div>
+              <div class="sd-score-box">
+                <span class="period-label">Dumb Money</span>
+                <span class="sd-score-val mono sd-dumb" id="sdDumbVal">--</span>
+              </div>
+              <div class="sd-score-box">
+                <span class="period-label">Spread (S − D)</span>
+                <span class="sd-score-val mono" id="sdSpreadVal">--</span>
+              </div>
+            </div>
+
+            <div class="sd-meta-col">
+              <p class="cyc-def-note" id="sdNote"></p>
+              <div class="sd-component-strip mono" id="sdComponents"></div>
+            </div>
+          </div>
+
+          <div class="cyc-def-chart-header">
+            <div class="cyc-def-legend mono" id="sdLegend"></div>
+            <div class="cyc-def-hover-readout mono" id="sdReadout">Hover graph to inspect daily values</div>
+          </div>
+          <div class="cyc-def-chart-wrap" id="sdChart"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Industry Leaders (Top 8) -->
+    <section class="industries-row" aria-label="Top Performing Industries">
+      <article class="card panel industries-panel" id="industriesPanel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">
+              <span id="industriesTitle">Industry Leaders · Top 8</span>
+              <button type="button" class="sector-active-chip" id="industrySectorFilterChip" hidden title="Clear sector filter"></button>
+            </h2>
+            <p class="panel-subtitle" id="industriesSubtitle">Best-performing U.S. sub-sector ETFs ranked across 20 major industries · Hover or pin a sector to cross-highlight</p>
+          </div>
+          <div class="panel-header-controls">
+            <div class="filter-pills collapse-hide" role="tablist" aria-label="Leaders or laggards">
+              <button class="filter-pill industry-mode-pill active" data-ind-mode="top" type="button">Top 8</button>
+              <button class="filter-pill industry-mode-pill" data-ind-mode="bottom" type="button">Bottom 8</button>
+            </div>
+            <div class="filter-pills collapse-hide" role="tablist" aria-label="Industry timeframe">
+              <button class="filter-pill industry-tf-pill" data-ind-tf="1D" type="button">1D</button>
+              <button class="filter-pill industry-tf-pill" data-ind-tf="1W" type="button">1W</button>
+              <button class="filter-pill industry-tf-pill active" data-ind-tf="1M" type="button">1M</button>
+              <button class="filter-pill industry-tf-pill" data-ind-tf="YTD" type="button">YTD</button>
+              <button class="filter-pill industry-tf-pill" data-ind-tf="1Y" type="button">1Y</button>
+            </div>
+            <button
+              type="button"
+              class="collapse-btn"
+              id="industriesToggleBtn"
+              aria-expanded="true"
+              aria-controls="industryLeadersGrid"
+              title="Minimize or expand Industry Leaders"
+            >
+              <svg class="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="industry-leaders-grid collapsible-body" id="industryLeadersGrid"></div>
+      </article>
+    </section>
+
+    <!-- Personal Watchlist -->
+    <section class="watchlist-row" aria-label="Personal Watchlist">
+      <article class="card panel watchlist-panel">
+        <div class="panel-header watchlist-header">
+          <div class="watchlist-header-left">
+            <h2 class="panel-title">
+              Personal Watchlist
+              <span class="count-pill mono" id="watchlistCount">0</span>
+            </h2>
+            <p class="panel-subtitle">
+              Mag 7 + AMD · Click any column header to sort, or add/remove tickers
+              <span class="panel-stamp mono" id="watchlistStamp"></span>
+            </p>
+          </div>
+          <div class="watchlist-controls">
+            <form class="watchlist-form" id="watchlistForm">
+              <input
+                type="text"
+                id="watchlistInput"
+                class="watchlist-input mono"
+                placeholder="Add ticker (e.g. AVGO)"
+                maxlength="12"
+                autocomplete="off"
+                aria-label="Add stock ticker"
+              />
+              <button type="submit" class="watchlist-add-btn" id="watchlistAddBtn">+ Add</button>
+            </form>
+            <button
+              type="button"
+              class="collapse-btn"
+              id="watchlistToggleBtn"
+              aria-expanded="true"
+              aria-controls="watchlistTableWrap"
+              title="Minimize or expand Personal Watchlist"
+            >
+              <span id="watchlistToggleLabel" hidden></span>
+              <svg class="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="watchlist-table-wrap" id="watchlistTableWrap">
+          <table class="watchlist-table" id="watchlistTable">
+            <thead>
+              <tr>
+                <th class="col-ticker sortable" data-sort="symbol">Ticker</th>
+                <th class="col-exchange sortable" data-sort="exchange">Exch</th>
+                <th class="num sortable" data-sort="marketCap">Mkt Cap</th>
+                <th class="num sortable" data-sort="price">Price</th>
+                <th class="num sortable" data-sort="change1DPct">1D</th>
+                <th class="num sortable" data-sort="change1WPct">1W</th>
+                <th class="num sortable" data-sort="change1MPct">1M</th>
+                <th class="num sortable" data-sort="changeYTDPct">YTD</th>
+                <th class="num sortable" data-sort="change1YPct">1Y</th>
+                <th class="num sortable" data-sort="change5YPct">5Y</th>
+                <th class="col-range sortable" data-sort="pctFrom52WHigh" title="52-week price range &amp; % off 52W high">52W Range</th>
+                <th class="col-spark sortable" data-sort="trend30DPct" title="Sort by 30-session sparkline % change">30D Trend</th>
+                <th class="col-action" aria-label="Actions"></th>
+              </tr>
+            </thead>
+            <tbody id="watchlistBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Main Desk Grid -->
+    <main class="desk-grid">
+      <!-- Left Stack: Macro Events + Key Earnings -->
+      <div class="left-stack">
+        <section class="card panel macro-panel" id="macroPanel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Macro &amp; Policy Calendar</h2>
+              <p class="panel-subtitle">Key Fed, Riksbanken, inflation, growth, labor releases &amp; exchange holidays</p>
+              <p class="panel-stamp-line mono" id="macroStamp"></p>
+            </div>
+            <div class="panel-header-controls">
+              <div class="filter-pills collapse-hide" role="tablist" aria-label="Filter macro events">
+                <button class="filter-pill active" data-filter="all" type="button">All</button>
+                <button class="filter-pill" data-filter="high" type="button">High Impact</button>
+                <button class="filter-pill" data-filter="fed" type="button">Central Banks &amp; CPI</button>
+                <button class="filter-pill" data-filter="sweden" type="button">Sweden</button>
+                <button class="filter-pill" data-filter="holidays" type="button">Holidays</button>
+              </div>
+              <button
+                type="button"
+                class="section-refresh-btn"
+                data-section-refresh="macro"
+                title="Refresh U.S. &amp; Swedish macro calendar"
+                aria-label="Refresh Macro Calendar"
+              >
+                <svg class="section-refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                  <path d="M16 16h5v5"></path>
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="collapse-btn"
+                id="macroToggleBtn"
+                aria-expanded="true"
+                aria-controls="macroList"
+                title="Minimize or expand Macro &amp; Policy Calendar"
+              >
+                <svg class="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="18 15 12 9 6 15"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="macro-time-bar collapse-hide" role="tablist" aria-label="Filter macro events by time range">
+            <span class="macro-time-label">Window</span>
+            <button class="filter-pill active" data-macro-time="all" type="button">All</button>
+            <button class="filter-pill" data-macro-time="7d" type="button">Next 7D</button>
+            <button class="filter-pill" data-macro-time="30d" type="button">Next 30D</button>
+            <button class="filter-pill" data-macro-time="90d" type="button">Next 90D</button>
+            <button class="filter-pill" data-macro-time="365d" type="button">1 Year</button>
+            <button class="filter-pill" data-macro-time="past" type="button">Recent / Past</button>
+            <span class="macro-time-count mono" id="macroCount"></span>
+          </div>
+          <div class="macro-list collapsible-body" id="macroList"></div>
+        </section>
+
+        <!-- Key Earnings This Week -->
+        <section class="card panel earnings-panel" id="earningsPanel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Key Earnings This Week</h2>
+              <p class="panel-subtitle">Bellwether reports across semis, consumer, logistics &amp; enterprise</p>
+            </div>
+            <div class="panel-header-controls">
+              <span class="count-pill mono" id="earningsCount">0</span>
+              <button
+                type="button"
+                class="section-refresh-btn"
+                data-section-refresh="earnings"
+                title="Refresh upcoming earnings from Nasdaq"
+                aria-label="Refresh Key Earnings"
+              >
+                <svg class="section-refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                  <path d="M16 16h5v5"></path>
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="collapse-btn"
+                id="earningsToggleBtn"
+                aria-expanded="true"
+                aria-controls="earningsList"
+                title="Minimize or expand Key Earnings"
+              >
+                <svg class="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="18 15 12 9 6 15"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="earnings-list collapsible-body" id="earningsList"></div>
+        </section>
+
+        <!-- Index Additions & Exclusions -->
+        <section class="card panel index-changes-panel" id="indexChangesPanel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Index Additions &amp; Exclusions</h2>
+              <p class="panel-subtitle">S&amp;P 500 &amp; Nasdaq-100 rebalances and corporate actions</p>
+            </div>
+            <div class="panel-header-controls">
+              <div class="filter-pills collapse-hide" role="tablist" aria-label="Filter index changes">
+                <button class="filter-pill active" data-index-filter="all" type="button">All</button>
+                <button class="filter-pill" data-index-filter="SP500" type="button">S&amp;P 500</button>
+                <button class="filter-pill" data-index-filter="NDX100" type="button">NDX 100</button>
+              </div>
+              <button
+                type="button"
+                class="section-refresh-btn"
+                data-section-refresh="index-changes"
+                title="Refresh S&amp;P 500 &amp; Nasdaq-100 index changes"
+                aria-label="Refresh Index Additions &amp; Exclusions"
+              >
+                <svg class="section-refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                  <path d="M16 16h5v5"></path>
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="collapse-btn"
+                id="indexChangesToggleBtn"
+                aria-expanded="true"
+                aria-controls="indexChangesList"
+                title="Minimize or expand Index Additions &amp; Exclusions"
+              >
+                <svg class="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="18 15 12 9 6 15"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="index-changes-list collapsible-body" id="indexChangesList"></div>
+        </section>
+      </div>
+
+      <!-- Right: Upcoming IPOs + Upcoming Splits + Stock News -->
+      <div class="right-stack">
+        <!-- Upcoming IPOs -->
+        <section class="card panel ipo-panel" id="ipoPanel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Upcoming IPOs</h2>
+              <p class="panel-subtitle">Scheduled U.S. listings &amp; pipeline watch</p>
+            </div>
+            <div class="panel-header-controls">
+              <span class="count-pill mono" id="ipoCount">0</span>
+              <button
+                type="button"
+                class="section-refresh-btn"
+                data-section-refresh="ipos"
+                title="Refresh upcoming U.S. IPOs from Nasdaq"
+                aria-label="Refresh Upcoming IPOs"
+              >
+                <svg class="section-refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                  <path d="M16 16h5v5"></path>
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="collapse-btn"
+                id="ipoToggleBtn"
+                aria-expanded="true"
+                aria-controls="ipoList"
+                title="Minimize or expand Upcoming IPOs"
+              >
+                <svg class="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="18 15 12 9 6 15"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="ipo-list collapsible-body" id="ipoList"></div>
+        </section>
+
+        <!-- Upcoming Stock Splits -->
+        <section class="card panel splits-panel" id="splitsPanel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Upcoming Stock Splits</h2>
+              <p class="panel-subtitle">Scheduled U.S. forward &amp; reverse splits</p>
+            </div>
+            <div class="panel-header-controls">
+              <span class="count-pill mono" id="splitsCount">0</span>
+              <div class="filter-pills collapse-hide" role="tablist" aria-label="Filter stock splits">
+                <button class="filter-pill active" data-split-filter="forward" type="button">Forward</button>
+                <button class="filter-pill" data-split-filter="reverse" type="button">Reverse</button>
+                <button class="filter-pill" data-split-filter="all" type="button">All</button>
+              </div>
+              <button
+                type="button"
+                class="section-refresh-btn"
+                data-section-refresh="splits"
+                title="Refresh upcoming stock splits from Nasdaq"
+                aria-label="Refresh Upcoming Stock Splits"
+              >
+                <svg class="section-refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                  <path d="M16 16h5v5"></path>
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="collapse-btn"
+                id="splitsToggleBtn"
+                aria-expanded="true"
+                aria-controls="splitsList"
+                title="Minimize or expand Upcoming Stock Splits"
+              >
+                <svg class="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="18 15 12 9 6 15"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="splits-list collapsible-body" id="splitsList"></div>
+        </section>
+
+        <!-- Stock News -->
+        <section class="card panel news-panel" id="newsPanel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Stock News &amp; Catalysts</h2>
+              <p class="panel-subtitle">Market-moving headlines across major stock outlets</p>
+            </div>
+            <div class="panel-header-controls">
+              <span class="count-pill mono" id="newsCount">0</span>
+              <button
+                type="button"
+                class="section-refresh-btn"
+                data-section-refresh="news"
+                title="Refresh live stock news headlines"
+                aria-label="Refresh Stock News &amp; Catalysts"
+              >
+                <svg class="section-refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                  <path d="M16 16h5v5"></path>
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="collapse-btn"
+                id="newsToggleBtn"
+                aria-expanded="true"
+                aria-controls="newsList"
+                title="Minimize or expand Stock News &amp; Catalysts"
+              >
+                <svg class="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="18 15 12 9 6 15"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="news-search-wrap collapse-hide">
+            <svg class="news-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="newsSearchInput"
+              class="news-search-input"
+              placeholder="Filter headlines by keyword or ticker…  (/)"
+              autocomplete="off"
+              aria-label="Filter stock news headlines"
+            />
+            <button type="button" class="news-search-clear" id="newsSearchClear" hidden aria-label="Clear search">×</button>
+          </div>
+          <div class="news-source-bar collapse-hide" role="tablist" aria-label="Filter news by source">
+            <button class="filter-pill active" data-news-source="all" type="button">All</button>
+            <button class="filter-pill filter-pill-watchlist" data-news-source="watchlist" id="newsWatchlistPill" type="button">Watchlist</button>
+            <button class="filter-pill" data-news-source="InvestorPlace" type="button">InvestorPlace</button>
+            <button class="filter-pill" data-news-source="Seeking Alpha" type="button">Seeking Alpha</button>
+            <button class="filter-pill" data-news-source="Benzinga" type="button">Benzinga</button>
+            <button class="filter-pill" data-news-source="MarketWatch" type="button">MarketWatch</button>
+            <button class="filter-pill" data-news-source="Motley Fool" type="button">Motley Fool</button>
+            <button class="filter-pill" data-news-source="CNBC Markets" type="button">CNBC</button>
+            <button class="filter-pill" data-news-source="Yahoo Finance" type="button">Yahoo</button>
+            <button class="filter-pill filter-pill-read" data-news-source="read" id="newsReadPill" type="button">Read</button>
+          </div>
+          <div class="news-list collapsible-body" id="newsList"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Equity Screener (last on page, same layout as Personal Watchlist) -->
+    <section class="watchlist-row screener-row" aria-label="Stock Screener">
+      <article class="card panel watchlist-panel screener-panel" id="screenerPanel">
+        <div class="panel-header watchlist-header">
+          <div class="watchlist-header-left">
+            <h2 class="panel-title">
+              Stock Screener
+              <span class="count-pill mono" id="screenerCount">0</span>
+            </h2>
+            <p class="panel-subtitle">
+              Filter by market cap, sector &amp; industry · Click any row for 2Y chart or + to add to Watchlist
+              <span class="panel-stamp mono" id="screenerStamp"></span>
+            </p>
+          </div>
+          <div class="watchlist-controls">
+            <span class="screener-status mono" id="screenerStatus" hidden></span>
+            <button
+              type="button"
+              class="collapse-btn"
+              id="screenerToggleBtn"
+              aria-expanded="true"
+              aria-controls="screenerBodyWrap"
+              title="Minimize or expand Stock Screener"
+            >
+              <svg class="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="screener-body collapsible-body" id="screenerBodyWrap">
+          <form class="screener-form" id="screenerForm">
+            <div class="screener-field">
+              <label class="screener-label" for="screenerMcapMode">Market Cap</label>
+              <select id="screenerMcapMode" class="screener-select">
+                <option value="above" selected>Above (&gt;)</option>
+                <option value="below">Below (&lt;)</option>
+                <option value="between">Between</option>
+                <option value="any">Any</option>
+              </select>
+            </div>
+
+            <div class="screener-field screener-mcap-inputs" id="screenerMcapInputs">
+              <label class="screener-label" id="screenerMcapValueLabel" for="screenerMcapMin">Min Cap</label>
+              <div class="screener-mcap-row">
+                <input
+                  type="number"
+                  id="screenerMcapMin"
+                  class="screener-input mono"
+                  step="any"
+                  min="0"
+                  value="10"
+                  placeholder="Min"
+                  aria-label="Minimum market cap"
+                />
+                <span class="screener-mcap-sep" id="screenerMcapSep" hidden>to</span>
+                <input
+                  type="number"
+                  id="screenerMcapMax"
+                  class="screener-input mono"
+                  step="any"
+                  min="0"
+                  placeholder="Max"
+                  aria-label="Maximum market cap"
+                  hidden
+                />
+                <select id="screenerMcapUnit" class="screener-select screener-unit-select mono" aria-label="Market cap unit">
+                  <option value="B" selected>$B</option>
+                  <option value="M">$M</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="screener-field">
+              <label class="screener-label" for="screenerSector">Sector</label>
+              <select id="screenerSector" class="screener-select">
+                <option value="">All Sectors</option>
+              </select>
+            </div>
+
+            <div class="screener-field">
+              <label class="screener-label" for="screenerIndustry">Industry</label>
+              <select id="screenerIndustry" class="screener-select">
+                <option value="">All Industries</option>
+              </select>
+            </div>
+
+            <div class="screener-field screener-field-sm">
+              <label class="screener-label" for="screenerRegion">Market</label>
+              <select id="screenerRegion" class="screener-select">
+                <option value="us" selected>US (NYSE / Nasdaq)</option>
+                <option value="all">Global</option>
+                <option value="se">Sweden (STO / First North)</option>
+                <option value="gb">UK</option>
+                <option value="de">Germany</option>
+                <option value="ca">Canada</option>
+              </select>
+            </div>
+
+            <div class="screener-field screener-field-xs">
+              <label class="screener-label" for="screenerLimit">Show</label>
+              <select id="screenerLimit" class="screener-select mono">
+                <option value="15">15</option>
+                <option value="20" selected>20</option>
+                <option value="25">25</option>
+              </select>
+            </div>
+
+            <div class="screener-actions">
+              <button type="submit" class="watchlist-add-btn screener-run-btn" id="screenerRunBtn">Search</button>
+              <button type="button" class="screener-reset-btn" id="screenerResetBtn">Reset</button>
+            </div>
+          </form>
+
+          <div class="watchlist-table-wrap" id="screenerTableWrap">
+            <table class="watchlist-table screener-table" id="screenerTable">
+              <thead>
+                <tr>
+                  <th class="col-ticker sortable" data-sort="symbol">Ticker</th>
+                  <th class="col-exchange sortable" data-sort="exchange">Exch</th>
+                  <th class="num sortable" data-sort="marketCap">Mkt Cap</th>
+                  <th class="num sortable" data-sort="price">Price</th>
+                  <th class="num sortable" data-sort="change1DPct">1D</th>
+                  <th class="num sortable" data-sort="change1WPct">1W</th>
+                  <th class="num sortable" data-sort="change1MPct">1M</th>
+                  <th class="num sortable" data-sort="changeYTDPct">YTD</th>
+                  <th class="num sortable" data-sort="change1YPct">1Y</th>
+                  <th class="num sortable" data-sort="change5YPct">5Y</th>
+                  <th class="col-range sortable" data-sort="pctFrom52WHigh" title="52-week price range &amp; % off 52W high">52W Range</th>
+                  <th class="col-spark sortable" data-sort="trend30DPct" title="Sort by 30-session sparkline % change">30D Trend</th>
+                  <th class="col-action" aria-label="Add to Watchlist"></th>
+                </tr>
+              </thead>
+              <tbody id="screenerBody">
+                <tr>
+                  <td colspan="13">
+                    <div class="empty-state">Choose filters above and click <strong>Search</strong> to screen stocks.</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="screener-footer" id="screenerFooter" hidden>
+            <span class="screener-match-summary mono" id="screenerMatchSummary"></span>
+            <div class="screener-pager">
+              <button type="button" class="screener-page-btn" id="screenerPrevBtn" disabled>← Prev</button>
+              <button type="button" class="screener-page-btn" id="screenerNextBtn" disabled>Next →</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span>Data sources: Yahoo Finance (^GSPC, ^IXIC, ^VIX, ^TNX, ^IRX, DXY, SEK=X, ^OMX, IWM, HYG, IEF, GC=F, CL=F, BTC-USD, 11 SPDR Sector ETFs), CFTC COT (E-mini S&amp;P 500), CNN Fear &amp; Greed, Nasdaq Splits Calendar, Wikipedia Index Changes, Riksbanken RSS, Stock RSS (InvestorPlace, Seeking Alpha, Benzinga, MarketWatch, Motley Fool, CNBC, Yahoo), and scheduled macro &amp; earnings curation.</span>
+      <span class="mono" id="curatedStamp"></span>
+    </footer>
+  </div>
+
+  <!-- Deep-Dive Chart Drawer -->
+  <div class="drawer-backdrop" id="chartDrawerBackdrop" aria-hidden="true"></div>
+  <aside class="chart-drawer" id="chartDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <div class="drawer-badges">
+          <span class="drawer-symbol mono" id="drawerSymbol">--</span>
+          <span class="drawer-category" id="drawerCategory">Equity</span>
+          <span class="drawer-exchange mono" id="drawerExchange" hidden></span>
+          <span class="drawer-source-note mono" id="drawerSourceNote" hidden></span>
+        </div>
+        <h2 class="drawer-title" id="drawerTitle">--</h2>
+      </div>
+      <button type="button" class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close chart drawer" title="Close (Esc)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Price & Period Summary -->
+      <div class="drawer-price-header">
+        <div class="drawer-price-left">
+          <span class="drawer-price mono" id="drawerPrice">--</span>
+          <span class="delta-pill" id="drawerDayPill">--</span>
+        </div>
+        <div class="drawer-period-delta">
+          <span class="drawer-period-label" id="drawerPeriodLabel">6M Return</span>
+          <span class="drawer-period-val mono" id="drawerPeriodVal">--</span>
+        </div>
+      </div>
+
+      <!-- Controls: Timeframes + Overlays -->
+      <div class="drawer-controls">
+        <div class="filter-pills" role="tablist" aria-label="Chart timeframe">
+          <button class="filter-pill drawer-tf-pill" data-drawer-tf="1M" type="button">1M</button>
+          <button class="filter-pill drawer-tf-pill" data-drawer-tf="3M" type="button">3M</button>
+          <button class="filter-pill drawer-tf-pill active" data-drawer-tf="6M" type="button">6M</button>
+          <button class="filter-pill drawer-tf-pill" data-drawer-tf="YTD" type="button">YTD</button>
+          <button class="filter-pill drawer-tf-pill" data-drawer-tf="1Y" type="button">1Y</button>
+          <button class="filter-pill drawer-tf-pill" data-drawer-tf="2Y" type="button">2Y</button>
+        </div>
+
+        <div class="drawer-overlays" role="group" aria-label="Chart overlays">
+          <button class="overlay-pill" id="toggleSma50" data-overlay="sma50" type="button" aria-pressed="true">
+            <span class="overlay-swatch swatch-sma50"></span>SMA 50
+          </button>
+          <button class="overlay-pill" id="toggleSma200" data-overlay="sma200" type="button" aria-pressed="true">
+            <span class="overlay-swatch swatch-sma200"></span>SMA 200
+          </button>
+          <button class="overlay-pill" id="toggleCompareSp" data-overlay="compareSp" type="button" aria-pressed="false">
+            <span class="overlay-swatch swatch-sp500"></span>vs S&amp;P 500
+          </button>
+        </div>
+      </div>
+
+      <!-- Hover Readout Bar -->
+      <div class="drawer-readout mono" id="drawerReadout">
+        <span class="readout-hint">Hover or drag across chart to inspect daily prices &amp; moving averages</span>
+      </div>
+
+      <!-- Interactive SVG Chart Container -->
+      <div class="drawer-chart-stage" id="drawerChartStage">
+        <div class="drawer-chart-loading" id="drawerChartLoading" hidden>
+          <span class="drawer-spinner" aria-hidden="true"></span>
+          <span>Loading 2Y daily history…</span>
+        </div>
+        <div class="drawer-chart-wrap" id="drawerChartWrap"></div>
+      </div>
+
+      <!-- 52-Week Range Bar -->
+      <section class="drawer-section" id="drawerRangeSection">
+        <div class="drawer-section-head">
+          <span class="drawer-section-title">52-Week Range</span>
+          <span class="drawer-drawdown mono" id="drawerDrawdown">--</span>
+        </div>
+        <div class="range-bar-wrap">
+          <div class="range-bar-track">
+            <div class="range-bar-fill" id="drawerRangeFill"></div>
+            <div class="range-bar-marker" id="drawerRangeMarker"></div>
+          </div>
+          <div class="range-bar-labels mono">
+            <span id="drawer52Low">Low: --</span>
+            <span id="drawer52High">High: --</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Technical & Performance Stats Grid -->
+      <section class="drawer-stats-grid" id="drawerStatsGrid">
+        <div class="drawer-stat-box">
+          <span class="drawer-stat-label">Period High / Low</span>
+          <span class="drawer-stat-val mono" id="drawerStatPeriodHL">--</span>
+        </div>
+        <div class="drawer-stat-box">
+          <span class="drawer-stat-label">Day Range</span>
+          <span class="drawer-stat-val mono" id="drawerStatDayRange">--</span>
+        </div>
+        <div class="drawer-stat-box">
+          <span class="drawer-stat-label">50-Day SMA</span>
+          <span class="drawer-stat-val mono" id="drawerStatSma50">--</span>
+        </div>
+        <div class="drawer-stat-box">
+          <span class="drawer-stat-label">200-Day SMA</span>
+          <span class="drawer-stat-val mono" id="drawerStatSma200">--</span>
+        </div>
+      </section>
+
+      <!-- Multi-Period Performance Strip -->
+      <section class="drawer-perf-strip" id="drawerPerfStrip">
+        <div class="period-cell">
+          <span class="period-label">1W</span>
+          <span class="period-val mono" id="drawerPerf1W">--</span>
+        </div>
+        <div class="period-cell">
+          <span class="period-label">1M</span>
+          <span class="period-val mono" id="drawerPerf1M">--</span>
+        </div>
+        <div class="period-cell">
+          <span class="period-label">YTD</span>
+          <span class="period-val mono" id="drawerPerfYTD">--</span>
+        </div>
+        <div class="period-cell">
+          <span class="period-label">1Y</span>
+          <span class="period-val mono" id="drawerPerf1Y">--</span>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Watchlist Price Alert Modal -->
+  <div class="alert-modal-backdrop" id="alertModalBackdrop" aria-hidden="true"></div>
+  <div class="alert-modal" id="alertModal" role="dialog" aria-modal="true" aria-labelledby="alertModalTitle" aria-hidden="true">
+    <div class="alert-modal-header">
+      <div>
+        <span class="drawer-symbol mono" id="alertModalSymbol">--</span>
+        <h3 class="alert-modal-title" id="alertModalTitle">Price Alert</h3>
+      </div>
+      <button type="button" class="drawer-close-btn" id="alertModalClose" aria-label="Close alert dialog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <p class="alert-modal-current mono" id="alertModalCurrent">Current price: --</p>
+    <form class="alert-modal-form" id="alertModalForm">
+      <label class="alert-field">
+        <span class="alert-field-label">Target Above ($) <em class="pos">· Breakout</em></span>
+        <input type="number" step="0.01" min="0" id="alertAboveInput" class="alert-input mono" placeholder="e.g. 250.00" />
+      </label>
+      <label class="alert-field">
+        <span class="alert-field-label">Stop Below ($) <em class="neg">· Pullback</em></span>
+        <input type="number" step="0.01" min="0" id="alertBelowInput" class="alert-input mono" placeholder="e.g. 180.00" />
+      </label>
+      <div class="alert-modal-actions">
+        <button type="button" class="alert-btn-clear" id="alertClearBtn">Clear</button>
+        <button type="submit" class="alert-btn-save" id="alertSaveBtn">Save Alert</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
