@@ -18,6 +18,16 @@ function saveReadNewsSet(set) {
   }
 }
 
+function loadWatchlistTab() {
+  try {
+    const raw = localStorage.getItem('watchlistTab');
+    if (raw === 'etfs' || raw === 'stocks') return raw;
+  } catch {
+    // ignore storage errors
+  }
+  return 'stocks';
+}
+
 const state = {
   data: null,
   macroFilter: 'all',
@@ -37,6 +47,7 @@ const state = {
   smartDumbShowSp500: true,
   pinnedSector: null,
   hoveredSector: null,
+  watchlistTab: loadWatchlistTab(),
   watchlistSort: { key: null, dir: 'desc' },
 };
 
@@ -66,6 +77,10 @@ const els = {
   watchlistBody: document.getElementById('watchlistBody'),
   watchlistPanel: document.querySelector('.watchlist-panel'),
   watchlistCount: document.getElementById('watchlistCount'),
+  watchlistStocksCount: document.getElementById('watchlistStocksCount'),
+  watchlistEtfsCount: document.getElementById('watchlistEtfsCount'),
+  watchlistSubtitleText: document.getElementById('watchlistSubtitleText'),
+  watchlistCapColHeader: document.getElementById('watchlistCapColHeader'),
   watchlistStamp: document.getElementById('watchlistStamp'),
   watchlistToggleBtn: document.getElementById('watchlistToggleBtn'),
   watchlistToggleLabel: document.getElementById('watchlistToggleLabel'),
@@ -2515,13 +2530,45 @@ function calcTrend30DPct(history) {
 }
 
 function renderWatchlist() {
-  const items = state.data?.watchlist || [];
+  const isEtf = state.watchlistTab === 'etfs';
+  const stockItems = state.data?.watchlist || [];
+  const etfItems = state.data?.etfWatchlist || [];
+  const items = isEtf ? etfItems : stockItems;
   const alerts = getWatchlistAlerts();
+
   if (els.watchlistCount) {
     els.watchlistCount.textContent = String(items.length);
   }
+  if (els.watchlistStocksCount) {
+    els.watchlistStocksCount.textContent = String(stockItems.length);
+  }
+  if (els.watchlistEtfsCount) {
+    els.watchlistEtfsCount.textContent = String(etfItems.length);
+  }
+  document.querySelectorAll('.watchlist-tab-pill').forEach((btn) => {
+    const active = btn.dataset.watchlistTab === state.watchlistTab;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+  if (els.watchlistInput) {
+    els.watchlistInput.placeholder = isEtf ? 'Add ETF (e.g. VOO, QQQ)' : 'Add ticker (e.g. AVGO)';
+    els.watchlistInput.setAttribute('aria-label', isEtf ? 'Add ETF ticker' : 'Add stock ticker');
+  }
+  if (els.watchlistSubtitleText) {
+    els.watchlistSubtitleText.textContent = isEtf
+      ? 'Track core & thematic ETFs · Click Holdings to inspect top components'
+      : 'Click any column header to sort, or add/remove tickers';
+  }
+  if (els.watchlistCapColHeader) {
+    els.watchlistCapColHeader.textContent = isEtf ? 'AUM' : 'Mkt Cap';
+    els.watchlistCapColHeader.dataset.sort = isEtf ? 'totalAssets' : 'marketCap';
+    els.watchlistCapColHeader.title = isEtf ? 'Assets Under Management (Net Assets)' : 'Market Capitalization';
+  }
+
   if (!items.length) {
-    els.watchlistBody.innerHTML = `<tr><td colspan="13"><div class="empty-state">Your watchlist is empty. Add a ticker above.</div></td></tr>`;
+    els.watchlistBody.innerHTML = `<tr><td colspan="13"><div class="empty-state">${
+      isEtf ? 'Your ETF watchlist is empty. Add an ETF ticker above (e.g. VOO, QQQ).' : 'Your watchlist is empty. Add a ticker above.'
+    }</div></td></tr>`;
     return;
   }
 
@@ -2595,12 +2642,28 @@ function renderWatchlist() {
           ? `Set price alert for ${w.symbol}`
           : `Edit price alert for ${w.symbol}`;
 
+      const capVal = isEtf ? w.totalAssets : w.marketCap;
+      const capMetaParts = [];
+      if (isEtf && w.expenseRatio != null) capMetaParts.push(`ER ${w.expenseRatio.toFixed(2)}%`);
+      if (isEtf && w.yieldPct != null) capMetaParts.push(`Yield ${w.yieldPct.toFixed(2)}%`);
+      const capTitle = capMetaParts.length ? capMetaParts.join(' · ') : '';
+
+      const holdingsBtnHtml = isEtf
+        ? `<button type="button" class="wl-holdings-btn" data-holdings-symbol="${escapeHtml(w.symbol)}" title="Show largest components of ${escapeHtml(w.symbol)}" aria-label="Show largest components of ${escapeHtml(w.symbol)}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+              <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+            </svg>
+            <span>Holdings</span>
+          </button>`
+        : '';
+
       return `
       <tr
         class="${rowClass}"
         data-chart-symbol="${escapeHtml(w.symbol)}"
         data-chart-name="${escapeHtml(w.name || w.symbol)}"
-        data-chart-category="Watchlist"
+        data-chart-category="${isEtf ? 'ETF Watchlist' : 'Watchlist'}"
         data-chart-unit="usd"
         data-chart-exchange="${escapeHtml(w.exchange || '')}"
         tabindex="0"
@@ -2615,7 +2678,7 @@ function renderWatchlist() {
           </div>
         </td>
         <td class="wl-exchange-cell">${buildExchangeBadge(w.exchange)}</td>
-        <td class="num mono screener-mcap-cell">${fmtMarketCap(w.marketCap)}</td>
+        <td class="num mono screener-mcap-cell" title="${escapeHtml(capTitle)}">${fmtMarketCap(capVal)}</td>
         <td class="num mono">$${fmtNum(w.price, 2)}</td>
         <td class="num mono ${dirClass(w.change1DPct)}">${fmtSignedPct(w.change1DPct)}</td>
         <td class="num mono ${dirClass(w.change1WPct)}">${fmtSignedPct(w.change1WPct)}</td>
@@ -2627,6 +2690,7 @@ function renderWatchlist() {
         <td><div class="wl-spark" title="${w.trend30DPct != null ? `30-session change: ${fmtSignedPct(w.trend30DPct)}` : ''}">${buildInlineSparklineSvg(w.history, (w.change1MPct ?? 0) >= 0, w.symbol)}</div></td>
         <td class="num">
           <div class="wl-actions-cell">
+            ${holdingsBtnHtml}
             <button type="button" class="${bellClass}" data-alert-symbol="${escapeHtml(w.symbol)}" title="${escapeHtml(bellTitle)}" aria-label="${escapeHtml(bellTitle)}">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
@@ -2645,22 +2709,28 @@ function renderWatchlist() {
   }
 }
 
-async function updateWatchlist(action, symbol) {
+async function updateWatchlist(action, symbol, listOverride = null) {
   if (location.protocol === 'file:') {
     showToast('Run via start-dashboard.bat (local server) to edit watchlist tickers.');
     return;
   }
+  const targetList = listOverride || state.watchlistTab || 'stocks';
+  const listLabel = targetList === 'etfs' ? 'ETF watchlist' : 'watchlist';
   els.watchlistAddBtn.disabled = true;
   try {
     const res = await fetch('/api/watchlist', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, symbol }),
+      body: JSON.stringify({ action, symbol, list: targetList }),
     });
     const payload = await res.json();
     if (!res.ok || !payload.ok) throw new Error(payload.error || 'Update failed');
     renderAll(payload.data);
-    showToast(action === 'add' ? `Added ${symbol.toUpperCase()} to watchlist.` : `Removed ${symbol.toUpperCase()}.`);
+    if (targetList === 'etfs' && payload.list !== 'etfs') {
+      showToast('Server is running an older version — restart start-dashboard.bat to edit ETFs.');
+    } else {
+      showToast(action === 'add' ? `Added ${symbol.toUpperCase()} to ${listLabel}.` : `Removed ${symbol.toUpperCase()}.`);
+    }
   } catch (err) {
     showToast(`Watchlist error: ${err.message}`);
   } finally {
@@ -3005,6 +3075,25 @@ document.querySelectorAll('#watchlistTable th.sortable').forEach((th) => {
   });
 });
 
+document.querySelectorAll('.watchlist-tab-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const nextTab = btn.dataset.watchlistTab === 'etfs' ? 'etfs' : 'stocks';
+    if (state.watchlistTab === nextTab) return;
+    state.watchlistTab = nextTab;
+    if (state.watchlistSort.key === 'marketCap' && nextTab === 'etfs') {
+      state.watchlistSort.key = 'totalAssets';
+    } else if (state.watchlistSort.key === 'totalAssets' && nextTab === 'stocks') {
+      state.watchlistSort.key = 'marketCap';
+    }
+    try {
+      localStorage.setItem('watchlistTab', nextTab);
+    } catch {
+      // ignore storage errors
+    }
+    renderWatchlist();
+  });
+});
+
 els.watchlistForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const sym = els.watchlistInput.value.trim().toUpperCase();
@@ -3014,6 +3103,12 @@ els.watchlistForm.addEventListener('submit', async (e) => {
 });
 
 els.watchlistBody.addEventListener('click', async (e) => {
+  const holdingsBtn = e.target.closest('.wl-holdings-btn');
+  if (holdingsBtn) {
+    e.stopPropagation();
+    openHoldingsModal(holdingsBtn.dataset.holdingsSymbol);
+    return;
+  }
   const alertBtn = e.target.closest('.wl-alert-btn');
   if (alertBtn) {
     e.stopPropagation();
@@ -3896,7 +3991,8 @@ let activeAlertSymbol = null;
 
 function openAlertModal(symbol) {
   const sym = String(symbol || '').toUpperCase();
-  const item = (state.data?.watchlist || []).find((w) => String(w.symbol || '').toUpperCase() === sym);
+  const allItems = [...(state.data?.watchlist || []), ...(state.data?.etfWatchlist || [])];
+  const item = allItems.find((w) => String(w.symbol || '').toUpperCase() === sym);
   if (!item) return;
 
   activeAlertSymbol = sym;
@@ -3989,6 +4085,162 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && activeAlertSymbol) {
     closeAlertModal();
   }
+  if (e.key === 'Escape' && activeHoldingsSymbol) {
+    closeHoldingsModal();
+  }
+});
+
+/* =========================================================
+   ETF Top Holdings Modal
+========================================================= */
+const holdingsModalEls = {
+  backdrop: document.getElementById('holdingsModalBackdrop'),
+  modal: document.getElementById('holdingsModal'),
+  symbol: document.getElementById('holdingsModalSymbol'),
+  title: document.getElementById('holdingsModalTitle'),
+  closeBtn: document.getElementById('holdingsModalClose'),
+  meta: document.getElementById('holdingsModalMeta'),
+  summary: document.getElementById('holdingsModalSummary'),
+  body: document.getElementById('holdingsModalBody'),
+};
+
+let activeHoldingsSymbol = null;
+
+function renderHoldingsContent(etf) {
+  const metaPills = [];
+  if (etf.category) metaPills.push(`<span class="holdings-meta-pill">${escapeHtml(etf.category)}</span>`);
+  if (etf.totalAssets != null) {
+    metaPills.push(`<span class="holdings-meta-pill mono">AUM ${fmtMarketCap(etf.totalAssets)}</span>`);
+  }
+  if (etf.expenseRatio != null) {
+    metaPills.push(`<span class="holdings-meta-pill mono">ER ${etf.expenseRatio.toFixed(2)}%</span>`);
+  }
+  if (etf.yieldPct != null) {
+    metaPills.push(`<span class="holdings-meta-pill mono">Yield ${etf.yieldPct.toFixed(2)}%</span>`);
+  }
+  holdingsModalEls.meta.innerHTML = metaPills.join('');
+  holdingsModalEls.meta.hidden = metaPills.length === 0;
+
+  const holdings = Array.isArray(etf.holdings) ? etf.holdings : [];
+  if (!holdings.length) {
+    holdingsModalEls.summary.hidden = true;
+    holdingsModalEls.body.innerHTML = `
+      <div class="holdings-empty">
+        No equity component breakdown is published for <strong>${escapeHtml(etf.symbol)}</strong>
+        (common for commodity, futures, or single-asset funds).
+      </div>
+    `;
+    return;
+  }
+
+  const totalPct =
+    etf.topHoldingsTotalPct != null
+      ? etf.topHoldingsTotalPct
+      : Number(holdings.reduce((sum, h) => sum + (h.weightPct || 0), 0).toFixed(2));
+  const maxPct = Math.max(...holdings.map((h) => h.weightPct || 0), 1);
+
+  holdingsModalEls.summary.hidden = false;
+  holdingsModalEls.summary.innerHTML = `
+    <span>Top ${holdings.length} Largest Components</span>
+    <span class="mono holdings-total-pct">${totalPct.toFixed(2)}% of fund</span>
+  `;
+
+  holdingsModalEls.body.innerHTML = `
+    <div class="holdings-list">
+      ${holdings
+        .map((h, idx) => {
+          const barWidth = Math.max(4, Math.round(((h.weightPct || 0) / maxPct) * 100));
+          const hasTicker = Boolean(h.symbol);
+          return `
+            <div class="holding-row${hasTicker ? ' holding-row-clickable' : ''}"${
+              hasTicker
+                ? ` data-holding-chart-symbol="${escapeHtml(h.symbol)}" data-holding-chart-name="${escapeHtml(h.name || h.symbol)}" title="Click to open ${escapeHtml(h.symbol)} 2Y chart"`
+                : ''
+            }>
+              <span class="holding-rank mono">${idx + 1}</span>
+              <div class="holding-info">
+                <div class="holding-head">
+                  ${hasTicker ? `<span class="holding-symbol mono">${escapeHtml(h.symbol)}</span>` : ''}
+                  <span class="holding-name">${escapeHtml(h.name || h.symbol || 'Component')}</span>
+                </div>
+                <div class="holding-bar-track">
+                  <div class="holding-bar-fill" style="width:${barWidth}%"></div>
+                </div>
+              </div>
+              <span class="holding-pct mono">${h.weightPct != null ? `${h.weightPct.toFixed(2)}%` : '--'}</span>
+            </div>
+          `;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
+async function openHoldingsModal(symbol) {
+  const sym = String(symbol || '').toUpperCase();
+  const etf = (state.data?.etfWatchlist || []).find((w) => String(w.symbol || '').toUpperCase() === sym);
+  if (!etf) return;
+
+  activeHoldingsSymbol = sym;
+  holdingsModalEls.symbol.textContent = sym;
+  holdingsModalEls.title.textContent = `${etf.name || sym} — Largest Components`;
+
+  holdingsModalEls.backdrop.classList.add('open');
+  holdingsModalEls.backdrop.setAttribute('aria-hidden', 'false');
+  holdingsModalEls.modal.classList.add('open');
+  holdingsModalEls.modal.setAttribute('aria-hidden', 'false');
+
+  const hasCachedHoldings = Array.isArray(etf.holdings) && etf.holdings.length > 0;
+  if (hasCachedHoldings || location.protocol === 'file:') {
+    renderHoldingsContent(etf);
+    return;
+  }
+
+  holdingsModalEls.meta.innerHTML = '';
+  holdingsModalEls.meta.hidden = true;
+  holdingsModalEls.summary.hidden = true;
+  holdingsModalEls.body.innerHTML = `
+    <div class="holdings-loading">
+      <span class="drawer-spinner" aria-hidden="true"></span>
+      <span>Loading top holdings for ${escapeHtml(sym)}…</span>
+    </div>
+  `;
+
+  try {
+    const res = await fetch(`/api/etf/holdings?symbol=${encodeURIComponent(sym)}`);
+    const payload = await res.json();
+    if (!res.ok || !payload.ok) throw new Error(payload.error || 'Could not load holdings');
+    if (activeHoldingsSymbol !== sym) return;
+    Object.assign(etf, payload.data);
+    renderHoldingsContent(etf);
+  } catch (err) {
+    if (activeHoldingsSymbol !== sym) return;
+    holdingsModalEls.body.innerHTML = `<div class="holdings-empty">Could not load holdings: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function closeHoldingsModal() {
+  activeHoldingsSymbol = null;
+  holdingsModalEls.backdrop.classList.remove('open');
+  holdingsModalEls.backdrop.setAttribute('aria-hidden', 'true');
+  holdingsModalEls.modal.classList.remove('open');
+  holdingsModalEls.modal.setAttribute('aria-hidden', 'true');
+}
+
+holdingsModalEls.closeBtn.addEventListener('click', closeHoldingsModal);
+holdingsModalEls.backdrop.addEventListener('click', closeHoldingsModal);
+holdingsModalEls.body.addEventListener('click', (e) => {
+  const row = e.target.closest('[data-holding-chart-symbol]');
+  if (!row) return;
+  const symbol = row.dataset.holdingChartSymbol;
+  const name = row.dataset.holdingChartName || symbol;
+  closeHoldingsModal();
+  openChartDrawer({
+    symbol,
+    name,
+    category: 'ETF Component',
+    unit: 'usd',
+  });
 });
 
 document.addEventListener('click', handleChartTrigger);
@@ -4877,7 +5129,7 @@ if (screenerEls.form) {
     if (!sym) return;
     addBtn.disabled = true;
     addBtn.textContent = '…';
-    await updateWatchlist('add', sym);
+    await updateWatchlist('add', sym, 'stocks');
     renderScreenerTable();
   });
 }

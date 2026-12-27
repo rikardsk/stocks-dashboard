@@ -743,12 +743,34 @@
       <article class="card panel watchlist-panel">
         <div class="panel-header watchlist-header">
           <div class="watchlist-header-left">
-            <h2 class="panel-title">
-              Personal Watchlist
-              <span class="count-pill mono" id="watchlistCount">0</span>
-            </h2>
+            <div class="watchlist-title-row">
+              <h2 class="panel-title">
+                Personal Watchlist
+                <span class="count-pill mono" id="watchlistCount">0</span>
+              </h2>
+              <div class="filter-pills watchlist-tabs" role="tablist" aria-label="Watchlist type">
+                <button
+                  type="button"
+                  class="filter-pill watchlist-tab-pill active"
+                  data-watchlist-tab="stocks"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  Stocks <span class="tab-count mono" id="watchlistStocksCount">0</span>
+                </button>
+                <button
+                  type="button"
+                  class="filter-pill watchlist-tab-pill"
+                  data-watchlist-tab="etfs"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  ETFs <span class="tab-count mono" id="watchlistEtfsCount">0</span>
+                </button>
+              </div>
+            </div>
             <p class="panel-subtitle">
-              Mag 7 + AMD · Click any column header to sort, or add/remove tickers
+              <span id="watchlistSubtitleText">Click any column header to sort, or add/remove tickers</span>
               <span class="panel-stamp mono" id="watchlistStamp"></span>
             </p>
           </div>
@@ -786,7 +808,7 @@
               <tr>
                 <th class="col-ticker sortable" data-sort="symbol">Ticker</th>
                 <th class="col-exchange sortable" data-sort="exchange">Exch</th>
-                <th class="num sortable" data-sort="marketCap">Mkt Cap</th>
+                <th class="num sortable" id="watchlistCapColHeader" data-sort="marketCap">Mkt Cap</th>
                 <th class="num sortable" data-sort="price">Price</th>
                 <th class="num sortable" data-sort="change1DPct">1D</th>
                 <th class="num sortable" data-sort="change1WPct">1W</th>
@@ -1429,6 +1451,26 @@
         <button type="submit" class="alert-btn-save" id="alertSaveBtn">Save Alert</button>
       </div>
     </form>
+  </div>
+
+  <!-- ETF Top Holdings Modal -->
+  <div class="alert-modal-backdrop" id="holdingsModalBackdrop" aria-hidden="true"></div>
+  <div class="alert-modal holdings-modal" id="holdingsModal" role="dialog" aria-modal="true" aria-labelledby="holdingsModalTitle" aria-hidden="true">
+    <div class="alert-modal-header">
+      <div>
+        <span class="drawer-symbol mono" id="holdingsModalSymbol">--</span>
+        <h3 class="alert-modal-title" id="holdingsModalTitle">Top Holdings</h3>
+      </div>
+      <button type="button" class="drawer-close-btn" id="holdingsModalClose" aria-label="Close holdings dialog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="holdings-meta-strip" id="holdingsModalMeta"></div>
+    <div class="holdings-summary-bar" id="holdingsModalSummary"></div>
+    <div class="holdings-modal-body" id="holdingsModalBody"></div>
   </div>
 
   <!-- Toast notification -->

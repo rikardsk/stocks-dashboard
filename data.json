@@ -10982,5 +10982,1540 @@
       "summary": "In new staff macroeconomic projections, the ECB forecast inflation would average 3.1% in 2026 and 2027, not returning to its 2% target until 2029.",
       "tag": "Markets"
     }
+  ],
+  "etfWatchlist": [
+    {
+      "symbol": "VOO",
+      "name": "Vanguard S&P 500 ETF",
+      "exchange": "NYSEArca",
+      "totalAssets": 1724896116736,
+      "expenseRatio": 0.03,
+      "yieldPct": 1.1,
+      "category": "Large Blend",
+      "family": "Vanguard",
+      "holdings": [
+        {
+          "symbol": "AAPL",
+          "name": "Apple Inc",
+          "weightPct": 8.16
+        },
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA Corp",
+          "weightPct": 5.83
+        },
+        {
+          "symbol": "MSFT",
+          "name": "Microsoft Corp",
+          "weightPct": 5.71
+        },
+        {
+          "symbol": "AMZN",
+          "name": "Amazon.com Inc",
+          "weightPct": 4.01
+        },
+        {
+          "symbol": "GOOGL",
+          "name": "Alphabet Inc Class A",
+          "weightPct": 2.74
+        },
+        {
+          "symbol": "AVGO",
+          "name": "Broadcom Inc",
+          "weightPct": 2.44
+        },
+        {
+          "symbol": "META",
+          "name": "Meta Platforms Inc Class A",
+          "weightPct": 2.21
+        },
+        {
+          "symbol": "GOOG",
+          "name": "Alphabet Inc Class C",
+          "weightPct": 2.19
+        },
+        {
+          "symbol": "TSLA",
+          "name": "Tesla Inc",
+          "weightPct": 1.84
+        },
+        {
+          "symbol": "LLY",
+          "name": "Eli Lilly and Co",
+          "weightPct": 1.76
+        }
+      ],
+      "topHoldingsTotalPct": 36.89,
+      "price": 680.68,
+      "change1D": 5.29,
+      "change1DPct": 0.78,
+      "change1WPct": 2.99,
+      "change1MPct": 3.02,
+      "changeYTDPct": 8.54,
+      "change1YPct": 7.23,
+      "change5YPct": 55.12,
+      "dayHigh": 680.81,
+      "dayLow": 677.02,
+      "fiftyTwoWeekHigh": 718.47,
+      "fiftyTwoWeekLow": 578.46,
+      "pctFrom52WHigh": -5.26,
+      "history": [
+        {
+          "date": "2026-11-12",
+          "close": 696
+        },
+        {
+          "date": "2026-11-13",
+          "close": 693.38
+        },
+        {
+          "date": "2026-11-16",
+          "close": 680.26
+        },
+        {
+          "date": "2026-11-17",
+          "close": 673.19
+        },
+        {
+          "date": "2026-11-18",
+          "close": 671.31
+        },
+        {
+          "date": "2026-11-19",
+          "close": 658.01
+        },
+        {
+          "date": "2026-11-20",
+          "close": 635.54
+        },
+        {
+          "date": "2026-11-23",
+          "close": 663.91
+        },
+        {
+          "date": "2026-11-24",
+          "close": 660.71
+        },
+        {
+          "date": "2026-11-25",
+          "close": 658.87
+        },
+        {
+          "date": "2026-11-27",
+          "close": 669.79
+        },
+        {
+          "date": "2026-11-30",
+          "close": 672.84
+        },
+        {
+          "date": "2026-12-01",
+          "close": 679.33
+        },
+        {
+          "date": "2026-12-02",
+          "close": 679.17
+        },
+        {
+          "date": "2026-12-03",
+          "close": 679.48
+        },
+        {
+          "date": "2026-12-04",
+          "close": 669.37
+        },
+        {
+          "date": "2026-12-07",
+          "close": 662.89
+        },
+        {
+          "date": "2026-12-08",
+          "close": 665.88
+        },
+        {
+          "date": "2026-12-09",
+          "close": 666.08
+        },
+        {
+          "date": "2026-12-10",
+          "close": 646.73
+        },
+        {
+          "date": "2026-12-11",
+          "close": 648.43
+        },
+        {
+          "date": "2026-12-14",
+          "close": 641.02
+        },
+        {
+          "date": "2026-12-15",
+          "close": 633.02
+        },
+        {
+          "date": "2026-12-16",
+          "close": 639.83
+        },
+        {
+          "date": "2026-12-17",
+          "close": 660.95
+        },
+        {
+          "date": "2026-12-18",
+          "close": 670.7
+        },
+        {
+          "date": "2026-12-21",
+          "close": 672.5
+        },
+        {
+          "date": "2026-12-22",
+          "close": 669.94
+        },
+        {
+          "date": "2026-12-23",
+          "close": 675.39
+        },
+        {
+          "date": "2026-12-24",
+          "close": 680.68
+        }
+      ]
+    },
+    {
+      "symbol": "QQQ",
+      "name": "Invesco QQQ Trust, Series 1",
+      "exchange": "NasdaqGM",
+      "totalAssets": 462439645184,
+      "expenseRatio": 0.18,
+      "yieldPct": 0.47,
+      "category": "Large Growth",
+      "family": "Invesco",
+      "holdings": [
+        {
+          "symbol": "AAPL",
+          "name": "Apple Inc",
+          "weightPct": 8.8
+        },
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA Corp",
+          "weightPct": 6.26
+        },
+        {
+          "symbol": "MSFT",
+          "name": "Microsoft Corp",
+          "weightPct": 6.16
+        },
+        {
+          "symbol": "AMZN",
+          "name": "Amazon.com Inc",
+          "weightPct": 4.76
+        },
+        {
+          "symbol": "TSLA",
+          "name": "Tesla Inc",
+          "weightPct": 3.7
+        },
+        {
+          "symbol": "MU",
+          "name": "Micron Technology Inc",
+          "weightPct": 3.67
+        },
+        {
+          "symbol": "AMD",
+          "name": "Advanced Micro Devices Inc",
+          "weightPct": 3.29
+        },
+        {
+          "symbol": "META",
+          "name": "Meta Platforms Inc Class A",
+          "weightPct": 3.21
+        },
+        {
+          "symbol": "WMT",
+          "name": "Walmart Inc",
+          "weightPct": 2.97
+        },
+        {
+          "symbol": "GOOGL",
+          "name": "Alphabet Inc Class A",
+          "weightPct": 2.95
+        }
+      ],
+      "topHoldingsTotalPct": 45.77,
+      "price": 680.84,
+      "change1D": 3.58,
+      "change1DPct": 0.53,
+      "change1WPct": 2.02,
+      "change1MPct": 6.7,
+      "changeYTDPct": 10.83,
+      "change1YPct": 9.12,
+      "change5YPct": 68.74,
+      "dayHigh": 683.48,
+      "dayLow": 678.54,
+      "fiftyTwoWeekHigh": 762.86,
+      "fiftyTwoWeekLow": 555.6,
+      "pctFrom52WHigh": -10.75,
+      "history": [
+        {
+          "date": "2026-11-12",
+          "close": 688.17
+        },
+        {
+          "date": "2026-11-13",
+          "close": 679.89
+        },
+        {
+          "date": "2026-11-16",
+          "close": 661.75
+        },
+        {
+          "date": "2026-11-17",
+          "close": 656.95
+        },
+        {
+          "date": "2026-11-18",
+          "close": 659.51
+        },
+        {
+          "date": "2026-11-19",
+          "close": 645.04
+        },
+        {
+          "date": "2026-11-20",
+          "close": 608.45
+        },
+        {
+          "date": "2026-11-23",
+          "close": 651.03
+        },
+        {
+          "date": "2026-11-24",
+          "close": 638.1
+        },
+        {
+          "date": "2026-11-25",
+          "close": 633.93
+        },
+        {
+          "date": "2026-11-27",
+          "close": 650.99
+        },
+        {
+          "date": "2026-11-30",
+          "close": 658.15
+        },
+        {
+          "date": "2026-12-01",
+          "close": 670.01
+        },
+        {
+          "date": "2026-12-02",
+          "close": 666.26
+        },
+        {
+          "date": "2026-12-03",
+          "close": 672.16
+        },
+        {
+          "date": "2026-12-04",
+          "close": 654.41
+        },
+        {
+          "date": "2026-12-07",
+          "close": 644.16
+        },
+        {
+          "date": "2026-12-08",
+          "close": 649.73
+        },
+        {
+          "date": "2026-12-09",
+          "close": 653.69
+        },
+        {
+          "date": "2026-12-10",
+          "close": 632.6
+        },
+        {
+          "date": "2026-12-11",
+          "close": 640.57
+        },
+        {
+          "date": "2026-12-14",
+          "close": 631.8
+        },
+        {
+          "date": "2026-12-15",
+          "close": 626.53
+        },
+        {
+          "date": "2026-12-16",
+          "close": 638.94
+        },
+        {
+          "date": "2026-12-17",
+          "close": 667.39
+        },
+        {
+          "date": "2026-12-18",
+          "close": 677.9
+        },
+        {
+          "date": "2026-12-21",
+          "close": 677.99
+        },
+        {
+          "date": "2026-12-22",
+          "close": 669.19
+        },
+        {
+          "date": "2026-12-23",
+          "close": 677.26
+        },
+        {
+          "date": "2026-12-24",
+          "close": 680.84
+        }
+      ]
+    },
+    {
+      "symbol": "SCHD",
+      "name": "Schwab US Dividend Equity ETF",
+      "exchange": "NYSEArca",
+      "totalAssets": 123371577344,
+      "expenseRatio": 0.06,
+      "yieldPct": 2.98,
+      "category": "Large Value",
+      "family": "Schwab ETFs",
+      "holdings": [
+        {
+          "symbol": "PG",
+          "name": "Procter & Gamble Co",
+          "weightPct": 4.57
+        },
+        {
+          "symbol": "HD",
+          "name": "The Home Depot Inc",
+          "weightPct": 4.44
+        },
+        {
+          "symbol": "TXN",
+          "name": "Texas Instruments Inc",
+          "weightPct": 4.31
+        },
+        {
+          "symbol": "KO",
+          "name": "Coca-Cola Co",
+          "weightPct": 4.31
+        },
+        {
+          "symbol": "AMGN",
+          "name": "Amgen Inc",
+          "weightPct": 4.18
+        },
+        {
+          "symbol": "QCOM",
+          "name": "Qualcomm Inc",
+          "weightPct": 4.11
+        },
+        {
+          "symbol": "PEP",
+          "name": "PepsiCo Inc",
+          "weightPct": 4.01
+        },
+        {
+          "symbol": "CVX",
+          "name": "Chevron Corp",
+          "weightPct": 3.91
+        },
+        {
+          "symbol": "COP",
+          "name": "ConocoPhillips",
+          "weightPct": 3.88
+        },
+        {
+          "symbol": "ABT",
+          "name": "Abbott Laboratories",
+          "weightPct": 3.82
+        }
+      ],
+      "topHoldingsTotalPct": 41.54,
+      "price": 34.82,
+      "change1D": 0.31,
+      "change1DPct": 0.9,
+      "change1WPct": 3.35,
+      "change1MPct": -0.2,
+      "changeYTDPct": 26.94,
+      "change1YPct": 25.89,
+      "change5YPct": 29.68,
+      "dayHigh": 34.85,
+      "dayLow": 34.59,
+      "fiftyTwoWeekHigh": 36.38,
+      "fiftyTwoWeekLow": 27.28,
+      "pctFrom52WHigh": -4.29,
+      "history": [
+        {
+          "date": "2026-11-12",
+          "close": 35.93
+        },
+        {
+          "date": "2026-11-13",
+          "close": 36.12
+        },
+        {
+          "date": "2026-11-16",
+          "close": 35.86
+        },
+        {
+          "date": "2026-11-17",
+          "close": 35.31
+        },
+        {
+          "date": "2026-11-18",
+          "close": 34.7
+        },
+        {
+          "date": "2026-11-19",
+          "close": 34.2
+        },
+        {
+          "date": "2026-11-20",
+          "close": 33.94
+        },
+        {
+          "date": "2026-11-23",
+          "close": 34.39
+        },
+        {
+          "date": "2026-11-24",
+          "close": 34.89
+        },
+        {
+          "date": "2026-11-25",
+          "close": 35.29
+        },
+        {
+          "date": "2026-11-27",
+          "close": 35.67
+        },
+        {
+          "date": "2026-11-30",
+          "close": 35.44
+        },
+        {
+          "date": "2026-12-01",
+          "close": 35.33
+        },
+        {
+          "date": "2026-12-02",
+          "close": 35.6
+        },
+        {
+          "date": "2026-12-03",
+          "close": 35.59
+        },
+        {
+          "date": "2026-12-04",
+          "close": 35.71
+        },
+        {
+          "date": "2026-12-07",
+          "close": 35.47
+        },
+        {
+          "date": "2026-12-08",
+          "close": 35.57
+        },
+        {
+          "date": "2026-12-09",
+          "close": 35.18
+        },
+        {
+          "date": "2026-12-10",
+          "close": 34.35
+        },
+        {
+          "date": "2026-12-11",
+          "close": 34.02
+        },
+        {
+          "date": "2026-12-14",
+          "close": 33.63
+        },
+        {
+          "date": "2026-12-15",
+          "close": 33.04
+        },
+        {
+          "date": "2026-12-16",
+          "close": 33.17
+        },
+        {
+          "date": "2026-12-17",
+          "close": 33.69
+        },
+        {
+          "date": "2026-12-18",
+          "close": 34.19
+        },
+        {
+          "date": "2026-12-21",
+          "close": 34.19
+        },
+        {
+          "date": "2026-12-22",
+          "close": 34.34
+        },
+        {
+          "date": "2026-12-23",
+          "close": 34.51
+        },
+        {
+          "date": "2026-12-24",
+          "close": 34.82
+        }
+      ]
+    },
+    {
+      "symbol": "SMH",
+      "name": "VanEck Semiconductor ETF",
+      "exchange": "NasdaqGM",
+      "totalAssets": 60126281728,
+      "expenseRatio": 0.35,
+      "yieldPct": 0.25,
+      "category": "Technology",
+      "family": "VanEck",
+      "holdings": [
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA Corp",
+          "weightPct": 17.67
+        },
+        {
+          "symbol": "TSM",
+          "name": "Taiwan Semiconductor Manufacturing Co Ltd ADR",
+          "weightPct": 9.91
+        },
+        {
+          "symbol": "AVGO",
+          "name": "Broadcom Inc",
+          "weightPct": 6.41
+        },
+        {
+          "symbol": "TXN",
+          "name": "Texas Instruments Inc",
+          "weightPct": 6.36
+        },
+        {
+          "symbol": "AMD",
+          "name": "Advanced Micro Devices Inc",
+          "weightPct": 5.35
+        },
+        {
+          "symbol": "QCOM",
+          "name": "Qualcomm Inc",
+          "weightPct": 5.02
+        },
+        {
+          "symbol": "ADI",
+          "name": "Analog Devices Inc",
+          "weightPct": 4.9
+        },
+        {
+          "symbol": "KLAC",
+          "name": "KLA Corp",
+          "weightPct": 4.55
+        },
+        {
+          "symbol": "ASML",
+          "name": "ASML Holding NV ADR",
+          "weightPct": 4.53
+        },
+        {
+          "symbol": "MU",
+          "name": "Micron Technology Inc",
+          "weightPct": 4.13
+        }
+      ],
+      "topHoldingsTotalPct": 68.83,
+      "price": 448.65,
+      "change1D": -3.03,
+      "change1DPct": -0.67,
+      "change1WPct": -4.19,
+      "change1MPct": 5.13,
+      "changeYTDPct": 24.58,
+      "change1YPct": 23.2,
+      "change5YPct": 183.45,
+      "dayHigh": 454.37,
+      "dayLow": 445.68,
+      "fiftyTwoWeekHigh": 671.83,
+      "fiftyTwoWeekLow": 359.86,
+      "pctFrom52WHigh": -33.22,
+      "history": [
+        {
+          "date": "2026-11-12",
+          "close": 501.73
+        },
+        {
+          "date": "2026-11-13",
+          "close": 486.75
+        },
+        {
+          "date": "2026-11-16",
+          "close": 461.9
+        },
+        {
+          "date": "2026-11-17",
+          "close": 460.1
+        },
+        {
+          "date": "2026-11-18",
+          "close": 459.54
+        },
+        {
+          "date": "2026-11-19",
+          "close": 447.48
+        },
+        {
+          "date": "2026-11-20",
+          "close": 400.06
+        },
+        {
+          "date": "2026-11-23",
+          "close": 460.18
+        },
+        {
+          "date": "2026-11-24",
+          "close": 426.75
+        },
+        {
+          "date": "2026-11-25",
+          "close": 422.46
+        },
+        {
+          "date": "2026-11-27",
+          "close": 440.06
+        },
+        {
+          "date": "2026-11-30",
+          "close": 449.22
+        },
+        {
+          "date": "2026-12-01",
+          "close": 467.13
+        },
+        {
+          "date": "2026-12-02",
+          "close": 455.42
+        },
+        {
+          "date": "2026-12-03",
+          "close": 469.17
+        },
+        {
+          "date": "2026-12-04",
+          "close": 440.79
+        },
+        {
+          "date": "2026-12-07",
+          "close": 423.32
+        },
+        {
+          "date": "2026-12-08",
+          "close": 422.91
+        },
+        {
+          "date": "2026-12-09",
+          "close": 435.76
+        },
+        {
+          "date": "2026-12-10",
+          "close": 413.49
+        },
+        {
+          "date": "2026-12-11",
+          "close": 427.03
+        },
+        {
+          "date": "2026-12-14",
+          "close": 414.88
+        },
+        {
+          "date": "2026-12-15",
+          "close": 409.58
+        },
+        {
+          "date": "2026-12-16",
+          "close": 432.29
+        },
+        {
+          "date": "2026-12-17",
+          "close": 468.28
+        },
+        {
+          "date": "2026-12-18",
+          "close": 470.61
+        },
+        {
+          "date": "2026-12-21",
+          "close": 465.93
+        },
+        {
+          "date": "2026-12-22",
+          "close": 443.85
+        },
+        {
+          "date": "2026-12-23",
+          "close": 451.68
+        },
+        {
+          "date": "2026-12-24",
+          "close": 448.65
+        }
+      ]
+    },
+    {
+      "symbol": "GLD",
+      "name": "SPDR Gold Shares",
+      "exchange": "NYSEArca",
+      "totalAssets": 121222176768,
+      "expenseRatio": 0.4,
+      "yieldPct": 0,
+      "category": "Commodities Focused",
+      "family": "State Street Investment Management",
+      "holdings": [],
+      "topHoldingsTotalPct": null,
+      "price": 332.44,
+      "change1D": 1.13,
+      "change1DPct": 0.34,
+      "change1WPct": -1.99,
+      "change1MPct": 2.15,
+      "changeYTDPct": -16.12,
+      "change1YPct": -19.3,
+      "change5YPct": 96.28,
+      "dayHigh": 334.11,
+      "dayLow": 332.19,
+      "fiftyTwoWeekHigh": 509.7,
+      "fiftyTwoWeekLow": 313.96,
+      "pctFrom52WHigh": -34.78,
+      "history": [
+        {
+          "date": "2026-11-12",
+          "close": 354.89
+        },
+        {
+          "date": "2026-11-13",
+          "close": 355.45
+        },
+        {
+          "date": "2026-11-16",
+          "close": 352.93
+        },
+        {
+          "date": "2026-11-17",
+          "close": 352.48
+        },
+        {
+          "date": "2026-11-18",
+          "close": 341.19
+        },
+        {
+          "date": "2026-11-19",
+          "close": 335.18
+        },
+        {
+          "date": "2026-11-20",
+          "close": 322.87
+        },
+        {
+          "date": "2026-11-23",
+          "close": 333.02
+        },
+        {
+          "date": "2026-11-24",
+          "close": 325.45
+        },
+        {
+          "date": "2026-11-25",
+          "close": 327.45
+        },
+        {
+          "date": "2026-11-27",
+          "close": 334.4
+        },
+        {
+          "date": "2026-11-30",
+          "close": 332.15
+        },
+        {
+          "date": "2026-12-01",
+          "close": 330.62
+        },
+        {
+          "date": "2026-12-02",
+          "close": 335.41
+        },
+        {
+          "date": "2026-12-03",
+          "close": 342.82
+        },
+        {
+          "date": "2026-12-04",
+          "close": 346.91
+        },
+        {
+          "date": "2026-12-07",
+          "close": 346.38
+        },
+        {
+          "date": "2026-12-08",
+          "close": 344.61
+        },
+        {
+          "date": "2026-12-09",
+          "close": 352.71
+        },
+        {
+          "date": "2026-12-10",
+          "close": 338.14
+        },
+        {
+          "date": "2026-12-11",
+          "close": 340.79
+        },
+        {
+          "date": "2026-12-14",
+          "close": 335.36
+        },
+        {
+          "date": "2026-12-15",
+          "close": 339.13
+        },
+        {
+          "date": "2026-12-16",
+          "close": 335.09
+        },
+        {
+          "date": "2026-12-17",
+          "close": 339.19
+        },
+        {
+          "date": "2026-12-18",
+          "close": 333.99
+        },
+        {
+          "date": "2026-12-21",
+          "close": 331.29
+        },
+        {
+          "date": "2026-12-22",
+          "close": 329.68
+        },
+        {
+          "date": "2026-12-23",
+          "close": 331.31
+        },
+        {
+          "date": "2026-12-24",
+          "close": 332.44
+        }
+      ]
+    },
+    {
+      "symbol": "ROBO",
+      "name": "ROBO Global Robotics and Automa",
+      "exchange": "NYSEArca",
+      "totalAssets": 1728423424,
+      "expenseRatio": 0.95,
+      "yieldPct": 0.42,
+      "category": "Global Small/Mid Stock",
+      "family": "Robo Global",
+      "holdings": [
+        {
+          "symbol": "ISRG",
+          "name": "Intuitive Surgical Inc",
+          "weightPct": 2.38
+        },
+        {
+          "symbol": "PTC",
+          "name": "PTC Inc",
+          "weightPct": 2.03
+        },
+        {
+          "symbol": "6954.T",
+          "name": "Fanuc Corp",
+          "weightPct": 1.84
+        },
+        {
+          "symbol": "EMR",
+          "name": "Emerson Electric Co",
+          "weightPct": 1.8
+        },
+        {
+          "symbol": "ROK",
+          "name": "Rockwell Automation Inc",
+          "weightPct": 1.77
+        },
+        {
+          "symbol": "JBTM",
+          "name": "JBT Marel Corp",
+          "weightPct": 1.7
+        },
+        {
+          "symbol": "G1A.DE",
+          "name": "GEA Group AG",
+          "weightPct": 1.69
+        },
+        {
+          "symbol": "NDSN",
+          "name": "Nordson Corp",
+          "weightPct": 1.67
+        },
+        {
+          "symbol": "HEXA-B.ST",
+          "name": "Hexagon AB Class B",
+          "weightPct": 1.64
+        },
+        {
+          "symbol": "2317.TW",
+          "name": "Hon Hai Precision Industry Co Ltd",
+          "weightPct": 1.61
+        }
+      ],
+      "topHoldingsTotalPct": 18.13,
+      "price": 72.95,
+      "change1D": 1.08,
+      "change1DPct": 1.5,
+      "change1WPct": 3.11,
+      "change1MPct": 10.71,
+      "changeYTDPct": 5.25,
+      "change1YPct": 4.38,
+      "change5YPct": 2.83,
+      "dayHigh": 73.4,
+      "dayLow": 72.33,
+      "fiftyTwoWeekHigh": 90.51,
+      "fiftyTwoWeekLow": 62.12,
+      "pctFrom52WHigh": -19.4,
+      "history": [
+        {
+          "date": "2026-11-12",
+          "close": 72.93
+        },
+        {
+          "date": "2026-11-13",
+          "close": 72.11
+        },
+        {
+          "date": "2026-11-16",
+          "close": 69.3
+        },
+        {
+          "date": "2026-11-17",
+          "close": 68.44
+        },
+        {
+          "date": "2026-11-18",
+          "close": 68.52
+        },
+        {
+          "date": "2026-11-19",
+          "close": 67.09
+        },
+        {
+          "date": "2026-11-20",
+          "close": 62.56
+        },
+        {
+          "date": "2026-11-23",
+          "close": 66.71
+        },
+        {
+          "date": "2026-11-24",
+          "close": 65.89
+        },
+        {
+          "date": "2026-11-25",
+          "close": 65.34
+        },
+        {
+          "date": "2026-11-27",
+          "close": 67.54
+        },
+        {
+          "date": "2026-11-30",
+          "close": 68.85
+        },
+        {
+          "date": "2026-12-01",
+          "close": 70.22
+        },
+        {
+          "date": "2026-12-02",
+          "close": 69.85
+        },
+        {
+          "date": "2026-12-03",
+          "close": 70.92
+        },
+        {
+          "date": "2026-12-04",
+          "close": 69.27
+        },
+        {
+          "date": "2026-12-07",
+          "close": 67.39
+        },
+        {
+          "date": "2026-12-08",
+          "close": 68.1
+        },
+        {
+          "date": "2026-12-09",
+          "close": 68.62
+        },
+        {
+          "date": "2026-12-10",
+          "close": 66.04
+        },
+        {
+          "date": "2026-12-11",
+          "close": 66.61
+        },
+        {
+          "date": "2026-12-14",
+          "close": 65.94
+        },
+        {
+          "date": "2026-12-15",
+          "close": 65.66
+        },
+        {
+          "date": "2026-12-16",
+          "close": 67.69
+        },
+        {
+          "date": "2026-12-17",
+          "close": 70.75
+        },
+        {
+          "date": "2026-12-18",
+          "close": 71.23
+        },
+        {
+          "date": "2026-12-21",
+          "close": 72.61
+        },
+        {
+          "date": "2026-12-22",
+          "close": 71.31
+        },
+        {
+          "date": "2026-12-23",
+          "close": 71.87
+        },
+        {
+          "date": "2026-12-24",
+          "close": 72.95
+        }
+      ]
+    },
+    {
+      "symbol": "IBB",
+      "name": "iShares Biotechnology ETF",
+      "exchange": "NasdaqGM",
+      "totalAssets": 11644025856,
+      "expenseRatio": 0.44,
+      "yieldPct": 0.15,
+      "category": "Health",
+      "family": "iShares",
+      "holdings": [
+        {
+          "symbol": "GILD",
+          "name": "Gilead Sciences Inc",
+          "weightPct": 9.04
+        },
+        {
+          "symbol": "AMGN",
+          "name": "Amgen Inc",
+          "weightPct": 8.2
+        },
+        {
+          "symbol": "VRTX",
+          "name": "Vertex Pharmaceuticals Inc",
+          "weightPct": 7.18
+        },
+        {
+          "symbol": "REGN",
+          "name": "Regeneron Pharmaceuticals Inc",
+          "weightPct": 6.42
+        },
+        {
+          "symbol": "MRNA",
+          "name": "Moderna Inc",
+          "weightPct": 5.95
+        },
+        {
+          "symbol": "ARGX",
+          "name": "argenx SE ADR",
+          "weightPct": 3.71
+        },
+        {
+          "symbol": "NTRA",
+          "name": "Natera Inc",
+          "weightPct": 2.88
+        },
+        {
+          "symbol": "BIIB",
+          "name": "Biogen Inc",
+          "weightPct": 2.56
+        },
+        {
+          "symbol": "INSM",
+          "name": "Insmed Inc",
+          "weightPct": 2.45
+        },
+        {
+          "symbol": "ONC",
+          "name": "BeOne Medicines Ltd ADR",
+          "weightPct": 2.42
+        }
+      ],
+      "topHoldingsTotalPct": 50.81,
+      "price": 222.03,
+      "change1D": 0.56,
+      "change1DPct": 0.25,
+      "change1WPct": 0.11,
+      "change1MPct": 1.16,
+      "changeYTDPct": 31.56,
+      "change1YPct": 28.16,
+      "change5YPct": 44.77,
+      "dayHigh": 222.99,
+      "dayLow": 221.17,
+      "fiftyTwoWeekHigh": 229.9,
+      "fiftyTwoWeekLow": 159.68,
+      "pctFrom52WHigh": -3.42,
+      "history": [
+        {
+          "date": "2026-11-12",
+          "close": 213.43
+        },
+        {
+          "date": "2026-11-13",
+          "close": 212.5
+        },
+        {
+          "date": "2026-11-16",
+          "close": 207.98
+        },
+        {
+          "date": "2026-11-17",
+          "close": 206.97
+        },
+        {
+          "date": "2026-11-18",
+          "close": 205.39
+        },
+        {
+          "date": "2026-11-19",
+          "close": 203.72
+        },
+        {
+          "date": "2026-11-20",
+          "close": 199.54
+        },
+        {
+          "date": "2026-11-23",
+          "close": 208.7
+        },
+        {
+          "date": "2026-11-24",
+          "close": 219.49
+        },
+        {
+          "date": "2026-11-25",
+          "close": 218.26
+        },
+        {
+          "date": "2026-11-27",
+          "close": 219.6
+        },
+        {
+          "date": "2026-11-30",
+          "close": 220.49
+        },
+        {
+          "date": "2026-12-01",
+          "close": 219.51
+        },
+        {
+          "date": "2026-12-02",
+          "close": 226.34
+        },
+        {
+          "date": "2026-12-03",
+          "close": 226.84
+        },
+        {
+          "date": "2026-12-04",
+          "close": 228.32
+        },
+        {
+          "date": "2026-12-07",
+          "close": 226.25
+        },
+        {
+          "date": "2026-12-08",
+          "close": 224.46
+        },
+        {
+          "date": "2026-12-09",
+          "close": 225.33
+        },
+        {
+          "date": "2026-12-10",
+          "close": 219.05
+        },
+        {
+          "date": "2026-12-11",
+          "close": 218.49
+        },
+        {
+          "date": "2026-12-14",
+          "close": 217.43
+        },
+        {
+          "date": "2026-12-15",
+          "close": 215.01
+        },
+        {
+          "date": "2026-12-16",
+          "close": 217.78
+        },
+        {
+          "date": "2026-12-17",
+          "close": 221.78
+        },
+        {
+          "date": "2026-12-18",
+          "close": 220.73
+        },
+        {
+          "date": "2026-12-21",
+          "close": 220.98
+        },
+        {
+          "date": "2026-12-22",
+          "close": 219.48
+        },
+        {
+          "date": "2026-12-23",
+          "close": 221.47
+        },
+        {
+          "date": "2026-12-24",
+          "close": 222.03
+        }
+      ]
+    },
+    {
+      "symbol": "CIBR",
+      "name": "First Trust NASDAQ Cybersecurit",
+      "exchange": "NasdaqGM",
+      "totalAssets": 18459965440,
+      "expenseRatio": 0.58,
+      "yieldPct": 0.39,
+      "category": "Technology",
+      "family": "First Trust",
+      "holdings": [
+        {
+          "symbol": "PANW",
+          "name": "Palo Alto Networks Inc",
+          "weightPct": 8.35
+        },
+        {
+          "symbol": "CRWD",
+          "name": "CrowdStrike Holdings Inc Class A",
+          "weightPct": 8.05
+        },
+        {
+          "symbol": "CSCO",
+          "name": "Cisco Systems Inc",
+          "weightPct": 7.02
+        },
+        {
+          "symbol": "AVGO",
+          "name": "Broadcom Inc",
+          "weightPct": 6.92
+        },
+        {
+          "symbol": "FTNT",
+          "name": "Fortinet Inc",
+          "weightPct": 6.68
+        },
+        {
+          "symbol": "ZS",
+          "name": "Zscaler Inc",
+          "weightPct": 4.78
+        },
+        {
+          "symbol": "OKTA",
+          "name": "Okta Inc Class A",
+          "weightPct": 4.65
+        },
+        {
+          "symbol": "NET",
+          "name": "Cloudflare Inc",
+          "weightPct": 4.3
+        },
+        {
+          "symbol": "RBRK",
+          "name": "Rubrik Inc Class A Shares",
+          "weightPct": 2.79
+        },
+        {
+          "symbol": "FFIV",
+          "name": "F5 Inc",
+          "weightPct": 2.71
+        }
+      ],
+      "topHoldingsTotalPct": 56.25,
+      "price": 119.2,
+      "change1D": 0.99,
+      "change1DPct": 0.84,
+      "change1WPct": 6.81,
+      "change1MPct": 26.32,
+      "changeYTDPct": 66.83,
+      "change1YPct": 63.62,
+      "change5YPct": 123.98,
+      "dayHigh": 119.93,
+      "dayLow": 118.45,
+      "fiftyTwoWeekHigh": 119.93,
+      "fiftyTwoWeekLow": 60.07,
+      "pctFrom52WHigh": -0.61,
+      "history": [
+        {
+          "date": "2026-11-12",
+          "close": 96.46
+        },
+        {
+          "date": "2026-11-13",
+          "close": 95.04
+        },
+        {
+          "date": "2026-11-16",
+          "close": 93.23
+        },
+        {
+          "date": "2026-11-17",
+          "close": 91.73
+        },
+        {
+          "date": "2026-11-18",
+          "close": 96.06
+        },
+        {
+          "date": "2026-11-19",
+          "close": 96.36
+        },
+        {
+          "date": "2026-11-20",
+          "close": 91.43
+        },
+        {
+          "date": "2026-11-23",
+          "close": 94.88
+        },
+        {
+          "date": "2026-11-24",
+          "close": 94.36
+        },
+        {
+          "date": "2026-11-25",
+          "close": 94.83
+        },
+        {
+          "date": "2026-11-27",
+          "close": 97.69
+        },
+        {
+          "date": "2026-11-30",
+          "close": 101.2
+        },
+        {
+          "date": "2026-12-01",
+          "close": 101.31
+        },
+        {
+          "date": "2026-12-02",
+          "close": 102.22
+        },
+        {
+          "date": "2026-12-03",
+          "close": 110.74
+        },
+        {
+          "date": "2026-12-04",
+          "close": 111.47
+        },
+        {
+          "date": "2026-12-07",
+          "close": 107.64
+        },
+        {
+          "date": "2026-12-08",
+          "close": 112.54
+        },
+        {
+          "date": "2026-12-09",
+          "close": 109.59
+        },
+        {
+          "date": "2026-12-10",
+          "close": 106.21
+        },
+        {
+          "date": "2026-12-11",
+          "close": 106.08
+        },
+        {
+          "date": "2026-12-14",
+          "close": 105.01
+        },
+        {
+          "date": "2026-12-15",
+          "close": 106.77
+        },
+        {
+          "date": "2026-12-16",
+          "close": 108.51
+        },
+        {
+          "date": "2026-12-17",
+          "close": 111.6
+        },
+        {
+          "date": "2026-12-18",
+          "close": 116.36
+        },
+        {
+          "date": "2026-12-21",
+          "close": 118
+        },
+        {
+          "date": "2026-12-22",
+          "close": 116.94
+        },
+        {
+          "date": "2026-12-23",
+          "close": 118.21
+        },
+        {
+          "date": "2026-12-24",
+          "close": 119.2
+        }
+      ]
+    }
   ]
 }

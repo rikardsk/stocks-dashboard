@@ -11,8 +11,10 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_PATH = path.join(__dirname, 'data.json');
 const WATCHLIST_PATH = path.join(__dirname, 'watchlist.json');
+const ETF_WATCHLIST_PATH = path.join(__dirname, 'etf-watchlist.json');
 const WATCHLIST_ALERTS_PATH = path.join(__dirname, 'watchlist-alerts.json');
 const DEFAULT_WATCHLIST = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META', 'TSLA', 'NVDA', 'AMD'];
+const DEFAULT_ETF_WATCHLIST = ['VOO', 'QQQ', 'SCHD', 'SMH', 'GLD'];
 
 const HEADERS = {
   'User-Agent':
@@ -1247,6 +1249,31 @@ export async function saveWatchlist(tickers) {
   return cleaned;
 }
 
+export async function readEtfWatchlist() {
+  try {
+    const raw = await fs.readFile(ETF_WATCHLIST_PATH, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map((s) => String(s).trim().toUpperCase())
+        .filter((s) => /^[A-Z0-9.\-^=]{1,12}$/.test(s));
+    }
+  } catch {
+    // fallback to default
+  }
+  return [...DEFAULT_ETF_WATCHLIST];
+}
+
+export async function saveEtfWatchlist(tickers) {
+  const cleaned = [...new Set(
+    tickers
+      .map((s) => String(s).trim().toUpperCase())
+      .filter((s) => /^[A-Z0-9.\-^=]{1,12}$/.test(s))
+  )];
+  await fs.writeFile(ETF_WATCHLIST_PATH, JSON.stringify(cleaned, null, 2) + '\n', 'utf8');
+  return cleaned;
+}
+
 export async function readWatchlistAlerts() {
   try {
     const raw = await fs.readFile(WATCHLIST_ALERTS_PATH, 'utf8');
@@ -1367,6 +1394,138 @@ async function fetchWatchlistData(tickers) {
     }
   });
   return { items, watchlistErrors };
+}
+
+export async function fetchYahooEtfMetadata(symbol) {
+  const sym = String(symbol || '').trim().toUpperCase();
+  const empty = {
+    symbol: sym,
+    totalAssets: null,
+    expenseRatio: null,
+    yieldPct: null,
+    category: '',
+    family: '',
+    holdings: [],
+    topHoldingsTotalPct: null,
+  };
+  if (!sym) return empty;
+
+  async function executeSummaryRequest(forceRefreshAuth = false) {
+    const { cookie, crumb } = await getYahooAuth(forceRefreshAuth);
+    const url = `https://query1.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(
+      sym
+    )}?modules=topHoldings,fundProfile,summaryDetail&crumb=${encodeURIComponent(crumb)}`;
+    return fetch(url, {
+      headers: {
+        'User-Agent': HEADERS['User-Agent'],
+        Accept: 'application/json',
+        Cookie: cookie,
+      },
+      signal: AbortSignal.timeout(12000),
+    });
+  }
+
+  try {
+    let res = await executeSummaryRequest(false);
+    if (res.status === 401 || res.status === 403) {
+      res = await executeSummaryRequest(true);
+    }
+    if (!res.ok) return empty;
+    const json = await res.json();
+    const result = json?.quoteSummary?.result?.[0];
+    if (!result) return empty;
+
+    const totalAssetsRaw = result?.summaryDetail?.totalAssets?.raw;
+    const yieldRaw = result?.summaryDetail?.yield?.raw;
+    const erRaw = result?.fundProfile?.feesExpensesInvestment?.annualReportExpenseRatio?.raw;
+    const category = String(result?.fundProfile?.categoryName || '').trim();
+    const family = String(result?.fundProfile?.family || '').trim();
+
+    const rawHoldings = Array.isArray(result?.topHoldings?.holdings) ? result.topHoldings.holdings : [];
+    const holdings = rawHoldings
+      .map((h) => {
+        const pctRaw = h?.holdingPercent?.raw;
+        const weightPct =
+          pctRaw != null && Number.isFinite(Number(pctRaw))
+            ? Number((Number(pctRaw) * 100).toFixed(2))
+            : null;
+        return {
+          symbol: String(h?.symbol || '').trim().toUpperCase(),
+          name: String(h?.holdingName || h?.symbol || '').trim(),
+          weightPct,
+        };
+      })
+      .filter((h) => (h.symbol || h.name) && h.weightPct != null)
+      .sort((a, b) => (b.weightPct ?? 0) - (a.weightPct ?? 0));
+
+    const topHoldingsTotalPct =
+      holdings.length > 0
+        ? Number(holdings.reduce((sum, h) => sum + (h.weightPct || 0), 0).toFixed(2))
+        : null;
+
+    return {
+      symbol: sym,
+      totalAssets:
+        totalAssetsRaw != null && Number.isFinite(Number(totalAssetsRaw)) ? Number(totalAssetsRaw) : null,
+      expenseRatio:
+        erRaw != null && Number.isFinite(Number(erRaw)) ? Number((Number(erRaw) * 100).toFixed(2)) : null,
+      yieldPct:
+        yieldRaw != null && Number.isFinite(Number(yieldRaw)) ? Number((Number(yieldRaw) * 100).toFixed(2)) : null,
+      category,
+      family,
+      holdings,
+      topHoldingsTotalPct,
+    };
+  } catch {
+    return empty;
+  }
+}
+
+export async function fetchSingleEtfWatchlistItem(symbol) {
+  const [s, meta] = await Promise.all([
+    fetchYahooSeries(symbol, null, '5y'),
+    fetchYahooEtfMetadata(symbol),
+  ]);
+  return {
+    symbol: s.symbol,
+    name: s.shortName || s.name || s.symbol,
+    exchange: s.exchange || '',
+    totalAssets: meta.totalAssets,
+    expenseRatio: meta.expenseRatio,
+    yieldPct: meta.yieldPct,
+    category: meta.category,
+    family: meta.family,
+    holdings: meta.holdings,
+    topHoldingsTotalPct: meta.topHoldingsTotalPct,
+    price: s.price,
+    change1D: s.change1D,
+    change1DPct: s.change1DPct,
+    change1WPct: s.change1WPct,
+    change1MPct: s.change1MPct,
+    changeYTDPct: s.changeYTDPct,
+    change1YPct: s.change1YPct,
+    change5YPct: s.change5YPct,
+    dayHigh: s.dayHigh,
+    dayLow: s.dayLow,
+    fiftyTwoWeekHigh: s.fiftyTwoWeekHigh,
+    fiftyTwoWeekLow: s.fiftyTwoWeekLow,
+    pctFrom52WHigh: pctChange(s.price, s.fiftyTwoWeekHigh),
+    history: s.history,
+  };
+}
+
+async function fetchEtfWatchlistData(tickers) {
+  const results = await Promise.allSettled(tickers.map((symbol) => fetchSingleEtfWatchlistItem(symbol)));
+  const items = [];
+  const etfWatchlistErrors = [];
+  results.forEach((res, i) => {
+    if (res.status === 'fulfilled') {
+      items.push(res.value);
+    } else {
+      etfWatchlistErrors.push(`ETF Watchlist ${tickers[i]}: ${res.reason.message}`);
+    }
+  });
+  return { items, etfWatchlistErrors };
 }
 
 function buildYieldCurve(tnx, irx) {
@@ -1740,6 +1899,7 @@ function buildSmartDumbMoney({ sp500, vix, hyg, ief, fearAndGreed, cotWeekly }) 
 export async function refreshMarketData() {
   const existing = await readExistingData();
   const watchlistTickers = await readWatchlist();
+  const etfWatchlistTickers = await readEtfWatchlist();
   const watchlistAlerts = await readWatchlistAlerts();
   const errors = [];
 
@@ -1763,6 +1923,7 @@ export async function refreshMarketData() {
     sectorsRes,
     industriesRes,
     watchlistRes,
+    etfWatchlistRes,
     fgRes,
     newsRes,
     indexChangesRes,
@@ -1789,6 +1950,7 @@ export async function refreshMarketData() {
     fetchSectorHeatmap(),
     fetchIndustryLeaders(),
     fetchWatchlistData(watchlistTickers),
+    fetchEtfWatchlistData(etfWatchlistTickers),
     fetchFearAndGreed(),
     fetchLiveHeadlines(),
     fetchIndexChanges(),
@@ -1897,6 +2059,16 @@ export async function refreshMarketData() {
     errors.push(`Watchlist: ${watchlistRes.reason.message}`);
   }
 
+  let etfWatchlist = existing.etfWatchlist || [];
+  if (etfWatchlistRes.status === 'fulfilled') {
+    if (etfWatchlistRes.value.items.length > 0 || etfWatchlistTickers.length === 0) {
+      etfWatchlist = etfWatchlistRes.value.items;
+    }
+    errors.push(...etfWatchlistRes.value.etfWatchlistErrors);
+  } else {
+    errors.push(`ETF Watchlist: ${etfWatchlistRes.reason.message}`);
+  }
+
   const fgRaw = fgRes.status === 'fulfilled' ? fgRes.value : null;
   const fearAndGreed = fgRaw
     ? (({ fullHistory, ...rest }) => rest)(fgRaw)
@@ -1989,6 +2161,7 @@ export async function refreshMarketData() {
     sectors,
     industries,
     watchlist,
+    etfWatchlist,
     watchlistAlerts,
     macroEvents: existing.macroEvents || [],
     swedishMacroEvents,

@@ -11,9 +11,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   readWatchlist,
   saveWatchlist,
+  readEtfWatchlist,
+  saveEtfWatchlist,
   readWatchlistAlerts,
   saveWatchlistAlerts,
   fetchSingleWatchlistItem,
+  fetchSingleEtfWatchlistItem,
+  fetchYahooEtfMetadata,
   fetchSymbolHistory,
   runYahooScreener,
   hydrateScreenerHistory,
@@ -25,9 +29,11 @@ const FETCHER_PATH = path.join(__dirname, 'fetch-market-data.mjs');
 const FETCHER_URL = pathToFileURL(FETCHER_PATH).href;
 const HISTORY_CACHE_TTL_MS = 5 * 60 * 1000;
 const SCREENER_CACHE_TTL_MS = 5 * 60 * 1000;
+const ETF_HOLDINGS_CACHE_TTL_MS = 15 * 60 * 1000;
 const historyCache = new Map();
 const screenerCache = new Map();
 const screenerHydrateCache = new Map();
+const etfHoldingsCache = new Map();
 
 let cachedFetcherMod = null;
 let cachedFetcherMtime = 0;
@@ -38,6 +44,7 @@ async function getLatestFetcher() {
     historyCache.clear();
     screenerCache.clear();
     screenerHydrateCache.clear();
+    etfHoldingsCache.clear();
     cachedFetcherMod = await import(`${FETCHER_URL}?t=${stat.mtimeMs}`);
     cachedFetcherMtime = stat.mtimeMs;
   }
@@ -130,12 +137,13 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Instant Watchlist add/remove endpoint (fetches only the added ticker; removes immediately)
+  // Instant Watchlist add/remove endpoint (supports list: 'stocks' | 'etfs')
   if (pathname === '/api/watchlist' && req.method === 'POST') {
     try {
       let body = '';
       for await (const chunk of req) body += chunk;
-      const { action, symbol } = JSON.parse(body || '{}');
+      const { action, symbol, list } = JSON.parse(body || '{}');
+      const isEtf = list === 'etfs';
       const ticker = String(symbol || '').trim().toUpperCase();
       if (!/^[A-Z0-9.\-^=]{1,12}$/.test(ticker)) {
         res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -143,9 +151,10 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      const current = await readWatchlist();
+      const current = isEtf ? await readEtfWatchlist() : await readWatchlist();
       const data = await readDataFile();
-      const currentItems = Array.isArray(data.watchlist) ? data.watchlist : [];
+      const dataKey = isEtf ? 'etfWatchlist' : 'watchlist';
+      const currentItems = Array.isArray(data[dataKey]) ? data[dataKey] : [];
 
       if (action === 'add') {
         if (current.includes(ticker) && currentItems.some((w) => w.symbol === ticker)) {
@@ -153,14 +162,16 @@ const server = http.createServer(async (req, res) => {
             'Content-Type': 'application/json; charset=utf-8',
             'Cache-Control': 'no-store',
           });
-          res.end(JSON.stringify({ ok: true, data, alreadyExists: true }));
+          res.end(JSON.stringify({ ok: true, data, list: isEtf ? 'etfs' : 'stocks', alreadyExists: true }));
           return;
         }
 
         let item;
         try {
           const fetcher = await getLatestFetcher();
-          item = await fetcher.fetchSingleWatchlistItem(ticker);
+          item = isEtf
+            ? await fetcher.fetchSingleEtfWatchlistItem(ticker)
+            : await fetcher.fetchSingleWatchlistItem(ticker);
         } catch (fetchErr) {
           res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
           res.end(JSON.stringify({ ok: false, error: `Could not find ticker "${ticker}" (${fetchErr.message})` }));
@@ -168,30 +179,38 @@ const server = http.createServer(async (req, res) => {
         }
 
         const nextTickers = current.includes(ticker) ? current : [...current, ticker];
-        await saveWatchlist(nextTickers);
+        if (isEtf) {
+          await saveEtfWatchlist(nextTickers);
+        } else {
+          await saveWatchlist(nextTickers);
+        }
         const filtered = currentItems.filter((w) => w.symbol !== ticker);
-        data.watchlist = [...filtered, item];
+        data[dataKey] = [...filtered, item];
         await writeDataFile(data);
 
         res.writeHead(200, {
           'Content-Type': 'application/json; charset=utf-8',
           'Cache-Control': 'no-store',
         });
-        res.end(JSON.stringify({ ok: true, data }));
+        res.end(JSON.stringify({ ok: true, data, list: isEtf ? 'etfs' : 'stocks' }));
         return;
       }
 
       if (action === 'remove') {
         const nextTickers = current.filter((t) => t !== ticker);
-        await saveWatchlist(nextTickers);
-        data.watchlist = currentItems.filter((w) => w.symbol !== ticker);
+        if (isEtf) {
+          await saveEtfWatchlist(nextTickers);
+        } else {
+          await saveWatchlist(nextTickers);
+        }
+        data[dataKey] = currentItems.filter((w) => w.symbol !== ticker);
         await writeDataFile(data);
 
         res.writeHead(200, {
           'Content-Type': 'application/json; charset=utf-8',
           'Cache-Control': 'no-store',
         });
-        res.end(JSON.stringify({ ok: true, data }));
+        res.end(JSON.stringify({ ok: true, data, list: isEtf ? 'etfs' : 'stocks' }));
         return;
       }
 
@@ -199,6 +218,41 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: false, error: 'Unsupported action' }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  // On-demand ETF Top Holdings & Fund Metadata endpoint (15m cache)
+  if (pathname === '/api/etf/holdings' && req.method === 'GET') {
+    const rawSymbol = String(reqUrl.searchParams.get('symbol') || '').trim().toUpperCase();
+    if (!/^[A-Z0-9.\-^=]{1,16}$/.test(rawSymbol)) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: 'Invalid ticker symbol' }));
+      return;
+    }
+
+    const cached = etfHoldingsCache.get(rawSymbol);
+    if (cached && Date.now() - cached.ts < ETF_HOLDINGS_CACHE_TTL_MS) {
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      res.end(JSON.stringify({ ok: true, data: cached.data, cached: true }));
+      return;
+    }
+
+    try {
+      const fetcher = await getLatestFetcher();
+      const data = await fetcher.fetchYahooEtfMetadata(rawSymbol);
+      etfHoldingsCache.set(rawSymbol, { ts: Date.now(), data });
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      res.end(JSON.stringify({ ok: true, data, cached: false }));
+    } catch (err) {
+      res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, error: err.message }));
     }
     return;
