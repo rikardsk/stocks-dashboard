@@ -28,3 +28,9 @@ desktop.ini
 # Temporary & backup files
 *.tmp
 *.bak
+
+# Local data files
+data.json
+watchlist.json
+etf-watchlist.json
+
