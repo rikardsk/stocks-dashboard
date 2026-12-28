@@ -156,6 +156,77 @@
         <div class="sparkline-wrap" id="nasdaqSparkline"></div>
       </article>
 
+      <!-- OMX Stockholm 30 -->
+      <article class="card kpi-card clickable-card" id="omx30Card" data-chart-symbol="^OMX" data-chart-name="OMX Stockholm 30" data-chart-category="Index · Sweden" data-chart-unit="plain" tabindex="0" role="button" aria-label="Open OMX Stockholm 30 interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">^OMX · SE</span>
+            <h2 class="card-title">OMX Stockholm 30</h2>
+          </div>
+          <span class="delta-pill" id="omx30DayPill">--</span>
+        </div>
+        <div class="kpi-price-row">
+          <span class="kpi-price mono" id="omx30Price">--</span>
+          <span class="kpi-day-pts mono" id="omx30DayPts"></span>
+        </div>
+        <div class="period-strip period-grid-4">
+          <div class="period-cell">
+            <span class="period-label">1W Gain</span>
+            <span class="period-val mono" id="omx30Week">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1M Gain</span>
+            <span class="period-val mono" id="omx30Month">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">YTD Gain</span>
+            <span class="period-val mono" id="omx30Ytd">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1Y Gain</span>
+            <span class="period-val mono" id="omx30Year">--</span>
+          </div>
+        </div>
+        <div class="sparkline-wrap" id="omx30Sparkline"></div>
+      </article>
+
+      <!-- Russell 2000 -->
+      <article class="card kpi-card clickable-card" id="iwmCard" data-chart-symbol="IWM" data-chart-name="Russell 2000 ETF" data-chart-category="Small Caps" data-chart-unit="usd" tabindex="0" role="button" aria-label="Open Russell 2000 (IWM) interactive chart">
+        <div class="card-header">
+          <div>
+            <span class="ticker-badge">IWM · Small Caps</span>
+            <h2 class="card-title">Russell 2000</h2>
+          </div>
+          <span class="delta-pill" id="iwmDayPill">--</span>
+        </div>
+        <div class="kpi-price-row">
+          <span class="kpi-price mono" id="iwmPrice">--</span>
+          <span class="kpi-day-pts mono" id="iwmDayPts"></span>
+        </div>
+        <div class="period-strip period-grid-4">
+          <div class="period-cell">
+            <span class="period-label">1W Gain</span>
+            <span class="period-val mono" id="iwmWeek">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1M Gain</span>
+            <span class="period-val mono" id="iwmMonth">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">YTD Gain</span>
+            <span class="period-val mono" id="iwmYtd">--</span>
+          </div>
+          <div class="period-cell">
+            <span class="period-label">1Y Gain</span>
+            <span class="period-val mono" id="iwmYear">--</span>
+          </div>
+        </div>
+        <div class="sparkline-wrap" id="iwmSparkline"></div>
+      </article>
+    </section>
+
+    <!-- Volatility & Market Sentiment -->
+    <section class="sentiment-grid" aria-label="Volatility and Market Sentiment">
       <!-- VIX -->
       <article class="card kpi-card clickable-card" id="vixCard" data-chart-symbol="^VIX" data-chart-name="CBOE Volatility Index" data-chart-category="Volatility" tabindex="0" role="button" aria-label="Open VIX interactive chart">
         <div class="card-header">
@@ -356,10 +427,6 @@
           <div class="driver-spark" id="btcSparkline"></div>
         </div>
       </article>
-    </section>
-
-    <!-- Sweden / FX & Small Caps -->
-    <section class="cross-asset-grid" aria-label="Sweden, FX, and Small Caps">
       <article class="card driver-card clickable-card" id="usdsekCard" data-chart-symbol="SEK=X" data-chart-name="USD / SEK" data-chart-category="FX · Sweden" data-chart-unit="sek" tabindex="0" role="button" aria-label="Open USD/SEK interactive chart">
         <div class="card-header">
           <div>
@@ -379,50 +446,6 @@
             </div>
           </div>
           <div class="driver-spark" id="usdsekSparkline"></div>
-        </div>
-      </article>
-
-      <article class="card driver-card clickable-card" id="omx30Card" data-chart-symbol="^OMX" data-chart-name="OMX Stockholm 30" data-chart-category="Index · Sweden" data-chart-unit="plain" tabindex="0" role="button" aria-label="Open OMX Stockholm 30 interactive chart">
-        <div class="card-header">
-          <div>
-            <span class="ticker-badge">^OMX · SE</span>
-            <h2 class="card-title">OMX Stockholm 30</h2>
-          </div>
-          <span class="delta-pill" id="omx30DayPill">--</span>
-        </div>
-        <div class="driver-body">
-          <div>
-            <div class="driver-price mono" id="omx30Price">--</div>
-            <div class="driver-periods mono">
-              <span>1W <strong id="omx30Week">--</strong></span>
-              <span>1M <strong id="omx30Month">--</strong></span>
-              <span>YTD <strong id="omx30Ytd">--</strong></span>
-              <span>1Y <strong id="omx30Year">--</strong></span>
-            </div>
-          </div>
-          <div class="driver-spark" id="omx30Sparkline"></div>
-        </div>
-      </article>
-
-      <article class="card driver-card clickable-card" id="iwmCard" data-chart-symbol="IWM" data-chart-name="Russell 2000 ETF" data-chart-category="Small Caps" data-chart-unit="usd" tabindex="0" role="button" aria-label="Open Russell 2000 (IWM) interactive chart">
-        <div class="card-header">
-          <div>
-            <span class="ticker-badge">IWM · Small Caps</span>
-            <h2 class="card-title">Russell 2000</h2>
-          </div>
-          <span class="delta-pill" id="iwmDayPill">--</span>
-        </div>
-        <div class="driver-body">
-          <div>
-            <div class="driver-price mono" id="iwmPrice">--</div>
-            <div class="driver-periods mono">
-              <span>1W <strong id="iwmWeek">--</strong></span>
-              <span>1M <strong id="iwmMonth">--</strong></span>
-              <span>YTD <strong id="iwmYtd">--</strong></span>
-              <span>1Y <strong id="iwmYear">--</strong></span>
-            </div>
-          </div>
-          <div class="driver-spark" id="iwmSparkline"></div>
         </div>
       </article>
     </section>
@@ -881,10 +904,44 @@
             <button class="filter-pill" data-macro-time="30d" type="button">Next 30D</button>
             <button class="filter-pill" data-macro-time="90d" type="button">Next 90D</button>
             <button class="filter-pill" data-macro-time="365d" type="button">1 Year</button>
-            <button class="filter-pill" data-macro-time="past" type="button">Recent / Past</button>
             <span class="macro-time-count mono" id="macroCount"></span>
           </div>
           <div class="macro-list collapsible-body" id="macroList"></div>
+        </section>
+
+        <!-- Past & Released Macro Events -->
+        <section class="card panel macro-panel past-macro-panel" id="pastMacroPanel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">
+                Past &amp; Released Macro Events
+                <span class="count-pill mono" id="pastMacroCount">0</span>
+              </h2>
+              <p class="panel-subtitle">Completed releases, actual vs. consensus prints &amp; recent exchange holidays</p>
+            </div>
+            <div class="panel-header-controls">
+              <div class="filter-pills collapse-hide" role="tablist" aria-label="Filter past macro events">
+                <button class="filter-pill active" data-past-macro-filter="all" type="button">All</button>
+                <button class="filter-pill" data-past-macro-filter="high" type="button">High Impact</button>
+                <button class="filter-pill" data-past-macro-filter="fed" type="button">Central Banks &amp; CPI</button>
+                <button class="filter-pill" data-past-macro-filter="sweden" type="button">Sweden</button>
+                <button class="filter-pill" data-past-macro-filter="holidays" type="button">Holidays</button>
+              </div>
+              <button
+                type="button"
+                class="collapse-btn"
+                id="pastMacroToggleBtn"
+                aria-expanded="true"
+                aria-controls="pastMacroList"
+                title="Minimize or expand Past &amp; Released Macro Events"
+              >
+                <svg class="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="18 15 12 9 6 15"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="macro-list collapsible-body" id="pastMacroList"></div>
         </section>
 
         <!-- Key Earnings This Week -->

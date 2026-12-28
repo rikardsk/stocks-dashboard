@@ -211,6 +211,13 @@ body {
   margin-bottom: 18px;
 }
 
+.sentiment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
 .kpi-card {
   display: flex;
   flex-direction: column;
@@ -565,9 +572,13 @@ body {
 /* Cross-Asset Pulse */
 .cross-asset-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 18px;
+}
+
+.cross-asset-grid .driver-body {
+  grid-template-columns: minmax(0, 1fr) 96px;
 }
 
 /* Market Breadth Full-Width Strip */
@@ -1925,7 +1936,8 @@ body {
   .app-shell {
     padding: 14px 14px 28px;
   }
-  .kpi-grid {
+  .kpi-grid,
+  .sentiment-grid {
     grid-template-columns: 1fr;
   }
   .drivers-stack,

@@ -32,6 +32,7 @@ const state = {
   data: null,
   macroFilter: 'all',
   macroTimeFilter: 'all',
+  pastMacroFilter: 'all',
   indexFilter: 'all',
   splitFilter: 'forward',
   newsSource: 'all',
@@ -90,6 +91,8 @@ const els = {
   macroList: document.getElementById('macroList'),
   macroStamp: document.getElementById('macroStamp'),
   macroCount: document.getElementById('macroCount'),
+  pastMacroList: document.getElementById('pastMacroList'),
+  pastMacroCount: document.getElementById('pastMacroCount'),
   earningsList: document.getElementById('earningsList'),
   earningsCount: document.getElementById('earningsCount'),
   indexChangesList: document.getElementById('indexChangesList'),
@@ -218,16 +221,25 @@ function renderSparkline(containerId, history, positive = true) {
   `;
 }
 
-function renderIndexCard(prefix, idx) {
+function renderIndexCard(prefix, idx, { prefixStr = '', ptsUnit = ' pts' } = {}) {
   if (!idx) return;
-  document.getElementById(`${prefix}Price`).textContent = fmtNum(idx.price, 2);
+  document.getElementById(`${prefix}Price`).textContent = `${prefixStr}${fmtNum(idx.price, 2)}`;
 
   const dayPill = document.getElementById(`${prefix}DayPill`);
   dayPill.textContent = `1D ${fmtSignedPct(idx.change1DPct)}`;
   dayPill.className = `delta-pill ${pillClass(idx.change1DPct)}`;
 
   const dayPts = document.getElementById(`${prefix}DayPts`);
-  dayPts.textContent = `${fmtSignedPts(idx.change1D)} pts`;
+  if (dayPts) {
+    if (idx.change1D == null || Number.isNaN(idx.change1D)) {
+      dayPts.textContent = '';
+    } else if (prefixStr) {
+      const sign = idx.change1D > 0 ? '+' : idx.change1D < 0 ? '-' : '';
+      dayPts.textContent = `${sign}${prefixStr}${Math.abs(idx.change1D).toFixed(2)}`;
+    } else {
+      dayPts.textContent = `${fmtSignedPts(idx.change1D)}${ptsUnit}`;
+    }
+  }
 
   const weekEl = document.getElementById(`${prefix}Week`);
   weekEl.textContent = fmtSignedPct(idx.change1WPct);
@@ -653,144 +665,68 @@ function buildMarketHolidayEvents(todayIso, horizonDays = 365, recentDays = 7) {
   return all.filter((ev) => ev.date >= minIso && ev.date <= maxIso);
 }
 
-function renderMacroEvents() {
-  const usEvents = state.data?.macroEvents || [];
-  const seEvents = state.data?.swedishMacroEvents || [];
-
-  const now = new Date();
-  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
-    now.getDate()
-  ).padStart(2, '0')}`;
-  const todayUtc = new Date(`${todayIso}T00:00:00Z`);
-
-  const timeRangeDaysMap = {
-    '7d': 7,
-    '30d': 30,
-    '90d': 90,
-    '365d': 365,
-  };
-  const explicitHorizonDays = timeRangeDaysMap[state.macroTimeFilter] ?? null;
-
-  const holidayHorizon =
-    state.macroTimeFilter === 'past'
-      ? 0
-      : explicitHorizonDays !== null
-      ? explicitHorizonDays
-      : state.macroFilter === 'holidays'
-      ? 365
-      : state.macroFilter === 'sweden'
-      ? 90
-      : 60;
-  const holidayRecentDays =
-    state.macroTimeFilter === 'past'
-      ? 30
-      : explicitHorizonDays !== null
-      ? 0
-      : state.macroFilter === 'holidays'
-      ? 14
-      : 5;
-
-  const holidayEvents = buildMarketHolidayEvents(todayIso, holidayHorizon, holidayRecentDays);
-  const events = [...usEvents, ...seEvents, ...holidayEvents];
-
-  const isReleasedEvent = (ev) => ev.status === 'released' || (Boolean(ev.date) && ev.date < todayIso);
-  const maxUpcomingIso =
-    explicitHorizonDays !== null ? toIsoUtc(addUtcDays(todayUtc, explicitHorizonDays)) : null;
-
-  const upcoming = events
-    .filter((ev) => !isReleasedEvent(ev))
-    .sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
-  const released = events
-    .filter((ev) => isReleasedEvent(ev))
-    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const ordered = [...upcoming, ...released];
-
-  const filtered = ordered.filter((ev) => {
-    // Category / region filter
-    if (state.macroFilter === 'holidays' && !ev.isHoliday) return false;
-    if (state.macroFilter === 'high' && ev.impact !== 'high') return false;
-    if (
-      state.macroFilter === 'fed' &&
-      !['Fed', 'Inflation', 'Riksbanken'].includes(ev.category)
-    ) {
-      return false;
-    }
-    if (state.macroFilter === 'sweden' && ev.region !== 'SE') return false;
-
-    // Time window filter
-    const isReleased = isReleasedEvent(ev);
-    if (state.macroTimeFilter === 'past') return isReleased;
-    if (maxUpcomingIso) {
-      if (isReleased) return false;
-      if (!ev.date) return false;
-      return ev.date >= todayIso && ev.date <= maxUpcomingIso;
-    }
-    return true;
-  });
-
-  if (els.macroCount) {
-    els.macroCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'event' : 'events'}`;
+function matchesMacroCategoryFilter(ev, filter) {
+  if (filter === 'holidays' && !ev.isHoliday) return false;
+  if (filter === 'high' && ev.impact !== 'high') return false;
+  if (filter === 'fed' && !['Fed', 'Inflation', 'Riksbanken'].includes(ev.category)) {
+    return false;
   }
+  if (filter === 'sweden' && ev.region !== 'SE') return false;
+  return true;
+}
 
-  if (!filtered.length) {
-    els.macroList.innerHTML = `<div class="empty-state">No macro events match this filter and time window.</div>`;
-    return;
-  }
+function renderMacroEventItemHtml(ev, isReleased) {
+  const isHoliday = Boolean(ev.isHoliday);
+  const isEarlyClose = ev.holidayType === 'early-close';
 
-  els.macroList.innerHTML = filtered
-    .map((ev) => {
-      const isReleased = isReleasedEvent(ev);
-      const isHoliday = Boolean(ev.isHoliday);
-      const isEarlyClose = ev.holidayType === 'early-close';
+  const impactClass = isReleased
+    ? 'impact-released'
+    : isHoliday
+    ? isEarlyClose
+      ? 'impact-early-close'
+      : 'impact-holiday'
+    : ev.impact === 'high'
+    ? 'impact-high'
+    : 'impact-medium';
+  const impactLabel = isReleased
+    ? isHoliday
+      ? 'Passed'
+      : 'Released'
+    : isHoliday
+    ? isEarlyClose
+      ? 'Early Close'
+      : 'Market Closed'
+    : ev.impact === 'high'
+    ? 'High Impact'
+    : 'Medium';
+  const timeLabel = isReleased ? (isHoliday ? 'Closed' : 'Released') : ev.time || '';
 
-      const impactClass = isReleased
-        ? 'impact-released'
-        : isHoliday
-        ? isEarlyClose
-          ? 'impact-early-close'
-          : 'impact-holiday'
-        : ev.impact === 'high'
-        ? 'impact-high'
-        : 'impact-medium';
-      const impactLabel = isReleased
-        ? isHoliday
-          ? 'Passed'
-          : 'Released'
-        : isHoliday
-        ? isEarlyClose
-          ? 'Early Close'
-          : 'Market Closed'
-        : ev.impact === 'high'
-        ? 'High Impact'
-        : 'Medium';
-      const timeLabel = isReleased ? (isHoliday ? 'Closed' : 'Released') : ev.time || '';
+  const metricsParts = [];
+  if (ev.actual) metricsParts.push(`<span>Actual: <strong>${escapeHtml(ev.actual)}</strong></span>`);
+  if (ev.consensus) metricsParts.push(`<span>Consensus: <strong>${escapeHtml(ev.consensus)}</strong></span>`);
+  if (ev.previous) metricsParts.push(`<span>Prior: <strong>${escapeHtml(ev.previous)}</strong></span>`);
 
-      const metricsParts = [];
-      if (ev.actual) metricsParts.push(`<span>Actual: <strong>${escapeHtml(ev.actual)}</strong></span>`);
-      if (ev.consensus) metricsParts.push(`<span>Consensus: <strong>${escapeHtml(ev.consensus)}</strong></span>`);
-      if (ev.previous) metricsParts.push(`<span>Prior: <strong>${escapeHtml(ev.previous)}</strong></span>`);
+  const titleHtml = ev.url
+    ? `<a class="macro-title-link" href="${escapeHtml(ev.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ev.title)}</a>`
+    : escapeHtml(ev.title);
 
-      const titleHtml = ev.url
-        ? `<a class="macro-title-link" href="${escapeHtml(ev.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ev.title)}</a>`
-        : escapeHtml(ev.title);
+  const regionBadgeHtml =
+    ev.region === 'SE'
+      ? `<span class="region-badge se">SE</span>`
+      : ev.region === 'US'
+      ? `<span class="region-badge us">US</span>`
+      : '';
 
-      const regionBadgeHtml =
-        ev.region === 'SE'
-          ? `<span class="region-badge se">SE</span>`
-          : ev.region === 'US'
-          ? `<span class="region-badge us">US</span>`
-          : '';
+  const itemClasses = [
+    'macro-item',
+    isReleased ? 'recent' : '',
+    isHoliday ? 'holiday' : '',
+    isEarlyClose ? 'early-close' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
-      const itemClasses = [
-        'macro-item',
-        isReleased ? 'recent' : '',
-        isHoliday ? 'holiday' : '',
-        isEarlyClose ? 'early-close' : '',
-      ]
-        .filter(Boolean)
-        .join(' ');
-
-      return `
+  return `
         <article class="${itemClasses}">
           <div class="macro-date-col">
             <span class="macro-day">${escapeHtml(ev.dayOfWeek || '')}</span>
@@ -811,8 +747,87 @@ function renderMacroEvents() {
           </div>
         </article>
       `;
-    })
-    .join('');
+}
+
+function renderMacroEvents() {
+  const usEvents = state.data?.macroEvents || [];
+  const seEvents = state.data?.swedishMacroEvents || [];
+
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+    now.getDate()
+  ).padStart(2, '0')}`;
+  const todayUtc = new Date(`${todayIso}T00:00:00Z`);
+
+  const timeRangeDaysMap = {
+    '7d': 7,
+    '30d': 30,
+    '90d': 90,
+    '365d': 365,
+  };
+  const explicitHorizonDays = timeRangeDaysMap[state.macroTimeFilter] ?? null;
+
+  const holidayHorizon =
+    explicitHorizonDays !== null
+      ? explicitHorizonDays
+      : state.macroFilter === 'holidays'
+      ? 365
+      : state.macroFilter === 'sweden'
+      ? 90
+      : 60;
+
+  const upcomingHolidayEvents = buildMarketHolidayEvents(todayIso, holidayHorizon, 0);
+  const pastHolidayEvents = buildMarketHolidayEvents(todayIso, 0, 30);
+
+  const isReleasedEvent = (ev) => ev.status === 'released' || (Boolean(ev.date) && ev.date < todayIso);
+  const maxUpcomingIso =
+    explicitHorizonDays !== null ? toIsoUtc(addUtcDays(todayUtc, explicitHorizonDays)) : null;
+
+  const upcoming = [...usEvents, ...seEvents, ...upcomingHolidayEvents]
+    .filter((ev) => !isReleasedEvent(ev))
+    .sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
+
+  const filteredUpcoming = upcoming.filter((ev) => {
+    if (!matchesMacroCategoryFilter(ev, state.macroFilter)) return false;
+    if (maxUpcomingIso) {
+      if (!ev.date) return false;
+      return ev.date >= todayIso && ev.date <= maxUpcomingIso;
+    }
+    return true;
+  });
+
+  if (els.macroCount) {
+    els.macroCount.textContent = `${filteredUpcoming.length} ${filteredUpcoming.length === 1 ? 'event' : 'events'}`;
+  }
+
+  if (!filteredUpcoming.length) {
+    els.macroList.innerHTML = `<div class="empty-state">No upcoming macro events match this filter and time window.</div>`;
+  } else {
+    els.macroList.innerHTML = filteredUpcoming
+      .map((ev) => renderMacroEventItemHtml(ev, false))
+      .join('');
+  }
+
+  // Render past & released events into their own card
+  const released = [...usEvents, ...seEvents, ...pastHolidayEvents]
+    .filter((ev) => isReleasedEvent(ev))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  const filteredPast = released.filter((ev) => matchesMacroCategoryFilter(ev, state.pastMacroFilter));
+
+  if (els.pastMacroCount) {
+    els.pastMacroCount.textContent = String(filteredPast.length);
+  }
+
+  if (els.pastMacroList) {
+    if (!filteredPast.length) {
+      els.pastMacroList.innerHTML = `<div class="empty-state">No past or released macro events match this filter.</div>`;
+    } else {
+      els.pastMacroList.innerHTML = filteredPast
+        .map((ev) => renderMacroEventItemHtml(ev, true))
+        .join('');
+    }
+  }
 }
 
 function renderIndexChanges() {
@@ -1472,8 +1487,8 @@ function renderNordicCard(prefix, asset, { prefixStr = '', suffixStr = '', decim
 function renderNordicPulse(pulse) {
   if (!pulse) return;
   renderNordicCard('usdsek', pulse.usdsek, { suffixStr: ' kr', decimals: 2 });
-  renderNordicCard('omx30', pulse.omx30, { decimals: 2 });
-  renderNordicCard('iwm', pulse.iwm, { prefixStr: '$', decimals: 2 });
+  renderIndexCard('omx30', pulse.omx30);
+  renderIndexCard('iwm', pulse.iwm, { prefixStr: '$' });
 }
 
 function renderYieldCurve(yc) {
@@ -2855,6 +2870,15 @@ document.querySelectorAll('.filter-pill[data-macro-time]').forEach((btn) => {
   });
 });
 
+document.querySelectorAll('.filter-pill[data-past-macro-filter]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-pill[data-past-macro-filter]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.pastMacroFilter = btn.dataset.pastMacroFilter;
+    renderMacroEvents();
+  });
+});
+
 document.querySelectorAll('.filter-pill[data-index-filter]').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.filter-pill[data-index-filter]').forEach((b) => b.classList.remove('active'));
@@ -3184,6 +3208,7 @@ initCollapsiblePanel('cycDefPanel', 'cycDefToggleBtn', 'cycDefCollapsed');
 initCollapsiblePanel('smartDumbPanel', 'sdToggleBtn', 'smartDumbCollapsed');
 initCollapsiblePanel('industriesPanel', 'industriesToggleBtn', 'industriesCollapsed');
 initCollapsiblePanel('macroPanel', 'macroToggleBtn', 'macroCollapsed');
+initCollapsiblePanel('pastMacroPanel', 'pastMacroToggleBtn', 'pastMacroCollapsed');
 initCollapsiblePanel('earningsPanel', 'earningsToggleBtn', 'earningsCollapsed');
 initCollapsiblePanel('indexChangesPanel', 'indexChangesToggleBtn', 'indexChangesCollapsed');
 initCollapsiblePanel('ipoPanel', 'ipoToggleBtn', 'ipoCollapsed');
